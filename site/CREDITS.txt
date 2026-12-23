@@ -38,3 +38,11 @@ Unity
 
 The loader and the engine code in each Build folder are made with Unity and
 belong to Unity Technologies.
+
+
+The apps
+
+The apps are built with React, copyright (c) Meta Platforms, Inc. and
+affiliates, and NonnAI also with Next.js, copyright (c) 2025 Vercel, Inc. Both
+are under the MIT License, whose text is above. The fonts in the folders of the
+apps are under the SIL Open Font License 1.1.

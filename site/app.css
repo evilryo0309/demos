@@ -1,0 +1,10 @@
+/* The bar above each app. It has its own place at the top, and takes no styles from the app. */
+@font-face { font-family: Anybody; src: url(./fonts/anybody.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+
+:root { --demo-bar: 44px; padding-top: var(--demo-bar); }
+.demo-bar { all: unset; position: absolute; inset: 0 0 auto; height: var(--demo-bar); padding: 0 8px; background: #0f0915; font: 700 14px/var(--demo-bar) Anybody, system-ui, sans-serif; font-stretch: 118%; }
+.demo-bar a { all: unset; display: inline-block; padding: 0 10px; color: #f7f3eb; cursor: pointer; }
+.demo-bar a:hover { color: #e9a546; }
+.demo-bar a:focus-visible { outline: 3px solid #f7f3eb; outline-offset: -3px; }
+/* A page that fills the screen with frames gets what the bar leaves. */
+body:has(iframe) { height: calc(100dvh - var(--demo-bar)); }

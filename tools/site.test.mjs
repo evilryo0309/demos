@@ -28,9 +28,18 @@ test('the README says the data is made up', () => {
   assert.match(read('../README.md'), /made-up data/)
 })
 
+/** The address of the repo that the README gives as the source of a game or an app, if it has one. */
+function sourceOf(name) {
+  const row = read('../README.md').split(/\r?\n/).find((line) => line.includes(`(https://evilryo0309.github.io/demos/${name}/)`))
+  const [, address] = /\| \[[^\]]+\]\((https:\/\/github\.com\/evilryo0309\/[^)]+)\) \|$/.exec(row) ?? []
+  if (!address) assert.match(row, /\| Not public \|$/)
+  return address?.toLowerCase()
+}
+
 for (const name of games) {
-  test(`${name} links to the portfolio and to its source`, () => {
+  test(`${name} links to the portfolio, and to its source when that is public`, () => {
     assert.match(read(`${name}/index.html`), /<a href="https:\/\/evilryo0309\.github\.io\/"/)
-    assert.ok(read(`${name}/index.html`).includes(`<a href="https://github.com/evilryo0309/${name}"`))
+    const repos = [...read(`${name}/index.html`).matchAll(/https:\/\/github\.com\/evilryo0309[^"]*/g)].map(([address]) => address.toLowerCase())
+    assert.deepEqual(repos, [sourceOf(name)].filter(Boolean))
   })
 }
