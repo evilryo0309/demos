@@ -25,15 +25,23 @@ Each Unity build is about 5 MB. `unity-build.provenance.json` in a game's folder
 ## Putting up or refreshing a game
 
 1. Build the game in its own repo.
-2. Run `node tools/add-game.mjs <build folder> <repo name>`. It replaces `site/<repo name>/` and puts a bar above the game, with a link to the portfolio and one to the source. For an app whose source is not public, add `--app`. The bar then links to the portfolio only, and the table above says "Not public".
-3. For a new game, add it to `site/index.html`.
-4. Run the tests and the check, play the game in a browser under `/demos/<repo name>/`, and open a pull request.
+2. For a new demo, add an entry to `tools/demos.mjs`, a card to `site/index.html`, its pictures to `site/pictures/`, and a row to the table above. An app has `kind: 'app'`. A demo whose source is not public has no `source`, and the table says "Not public".
+3. Run `node tools/add-game.mjs <build folder> <demo name>`. It replaces `site/<demo name>/`. It puts a bar above the demo, with links to the portfolio, to all demos, to the demo's page in the portfolio and to its source. It also adds the script that sets the language and the tags that a shared link shows.
+4. Run the tests and the check, play the game in a browser under `/demos/<demo name>/`, and open a pull request.
+
+After a change to `tools/demos.mjs` or `tools/page.mjs`, run `node tools/add-game.mjs --pages` to write the bar and the tags again on every demo. `node tools/make-share.mjs` draws `site/share.png` again, and needs Playwright.
+
+## Language
+
+A `?lang=` in the address of a demo wins. Without one, the choice saved in `localStorage.lang` counts, which the portfolio shares. Without a saved choice, a browser whose first language is Chinese gets Chinese, and every other browser gets English. `site/language.js` holds the rule, and `site/demo.js` writes the result into the address before the demo starts. NonnAI is in Chinese only.
+
+## Publishing
 
 Every pull request runs the tests and the check. A push to `main` runs them again and publishes `site/` only when they pass. Old builds stay in this repo's history.
 
 ## The check
 
-It needs Node 22 and nothing else.
+The tests and the check need Node 22 and nothing else.
 
 ```sh
 node --test              # tests of the tools and of the links in site/
