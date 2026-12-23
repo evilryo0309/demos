@@ -30,7 +30,7 @@ test('the README says the data is made up', () => {
 
 /** The address of the repo that the README gives as the source of a game or an app, if it has one. */
 function sourceOf(name) {
-  const row = read('../README.md').split('\n').find((line) => line.includes(`(https://evilryo0309.github.io/demos/${name}/)`))
+  const row = read('../README.md').split(/\r?\n/).find((line) => line.includes(`(https://evilryo0309.github.io/demos/${name}/)`))
   const [, address] = /\| \[[^\]]+\]\((https:\/\/github\.com\/evilryo0309\/[^)]+)\) \|$/.exec(row) ?? []
   if (!address) assert.match(row, /\| Not public \|$/)
   return address?.toLowerCase()
