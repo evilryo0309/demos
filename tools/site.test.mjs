@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -81,6 +82,13 @@ for (const name of games) {
     assert.equal(page, dressed(page, demosOn(read('index.html')).get(name), isAppPage(page)))
   })
 }
+
+test('a clone on Windows gets every page as it is published, with no line end changed', () => {
+  const git = (...args) => execFileSync('git', ['-c', 'core.autocrlf=true', ...args], { cwd: join(site, '..') })
+  const changed = ['index.html', ...games.map((name) => `${name}/index.html`)]
+    .filter((file) => !git('cat-file', '--filters', `HEAD:site/${file}`).equals(git('cat-file', 'blob', `HEAD:site/${file}`)))
+  assert.deepEqual(changed, [])
+})
 
 // The three first games share one page on the portfolio.
 for (const [name, work] of [['laser-defender', 'laser-defender'], ['number-wizard', 'first-steps-in-unity'], ['number-wizard-ui', 'first-steps-in-unity'], ['text101', 'first-steps-in-unity'], ['ledgerly', 'ledgerly']]) {
