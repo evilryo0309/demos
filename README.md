@@ -24,12 +24,21 @@ Each Unity build is about 5 MB. `unity-build.provenance.json` in a game's folder
 
 ## Putting up or refreshing a game
 
-1. Build the game in its own repo.
-2. Run `node tools/add-game.mjs <build folder> <repo name>`. It replaces `site/<repo name>/` and puts a bar above the game, with a link to the portfolio and one to the source. For an app whose source is not public, add `--app`. The bar then links to the portfolio only, and the table above says "Not public".
-3. For a new game, add it to `site/index.html`.
-4. Run the tests and the check, play the game in a browser under `/demos/<repo name>/`, and open a pull request.
+1. For a new game, add its card to `site/index.html` and its two pictures to `site/pictures/`. The game's name, words and share preview come from that card. When its page on the portfolio has another name than its folder, say so with `data-work`.
+2. Build the game in its own repo.
+3. Run `node tools/add-game.mjs <build folder> <repo name>`. It replaces `site/<repo name>/`, puts a bar above the game with links to the portfolio, the other demos, the game's page on the portfolio and its source, and adds the tags a shared link shows. For an app whose source is not public, add `--app`. The bar then has no link to a source, and the table above says "Not public".
+4. For a new game, run `node tools/share.mjs <repo name>`. It draws the picture a shared link shows, and it needs Chrome.
+5. Run the tests and the check, play the game in a browser under `/demos/<repo name>/`, and open a pull request.
+
+After a change to a card or to the bar, run `node tools/add-game.mjs --refresh`. It redoes the bar and the tags on every demo page and leaves the builds alone. A test fails while a page is behind its card.
 
 Every pull request runs the tests and the check. A push to `main` runs them again and publishes `site/` only when they pass. Old builds stay in this repo's history.
+
+## Languages
+
+`site/lang.js` picks Chinese or English, in this order: `?lang=` in the address, the language the visitor chose before (the portfolio shares that choice), the language of the browser. It puts the choice in the address, because that is where the games read it. NonnAI and one story in Text101 are in Chinese only, and their cards say so.
+
+`site/404.html` is what GitHub Pages shows for an address under `/demos/` that has no page.
 
 ## The check
 
