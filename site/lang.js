@@ -2,7 +2,7 @@
 {
   const root = document.documentElement
   const titles = { zh: document.title, en: root.dataset.titleEn }
-  // A game page takes its language from its address, and is Chinese without one.
+  // The address carries the language too, for a browser that refuses storage.
   const point = () => {
     for (const link of document.querySelectorAll('.work')) link.search = root.dataset.lang === 'en' ? '?lang=en' : ''
   }

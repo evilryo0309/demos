@@ -76,3 +76,30 @@ test('the switch on the front page saves the choice, and the choice beats the br
 test('the front page takes the browser language when the browser refuses storage', () => {
   assert.equal(frontPage({ storage: false }).root.lang, 'en')
 })
+
+const demoAddress = 'https://evilryo0309.github.io/demos/kinder-track/'
+/** What a demo gets to read before it starts, and the language its bar shows. */
+function openDemo(visitor) {
+  const { page, root } = visit(['language.js', 'demo.js'], { address: demoAddress, ...visitor })
+  return { address: page.location.href, bar: root.dataset.demoLang }
+}
+
+test('a demo opened without a language takes the one of the visitor', () => {
+  assert.deepEqual(openDemo({ languages: ['en-US'] }), { address: `${demoAddress}?lang=en`, bar: 'en' })
+  assert.deepEqual(openDemo({ languages: ['zh-TW'] }), { address: `${demoAddress}?lang=zh-TW`, bar: 'zh' })
+  assert.deepEqual(openDemo({ languages: ['en-US'], saved: 'zh' }), { address: `${demoAddress}?lang=zh-TW`, bar: 'zh' })
+})
+
+test('a language in the address of a demo wins over the choice and the browser', () => {
+  assert.deepEqual(openDemo({ address: `${demoAddress}?lang=en`, languages: ['zh-TW'], saved: 'zh' }), { address: `${demoAddress}?lang=en`, bar: 'en' })
+  assert.deepEqual(openDemo({ address: `${demoAddress}?lang=zh-TW`, saved: 'en' }), { address: `${demoAddress}?lang=zh-TW`, bar: 'zh' })
+})
+
+test('the rest of the address of a demo stays', () => {
+  assert.equal(openDemo({ address: `${demoAddress}?level=2#top` }).address, `${demoAddress}?level=2&lang=en#top`)
+})
+
+test('a demo in English that links to its bare address for Chinese opens in Chinese', () => {
+  assert.deepEqual(openDemo({ saved: 'en', referrer: `${demoAddress}?lang=en` }), { address: `${demoAddress}?lang=zh-TW`, bar: 'zh' })
+  assert.equal(openDemo({ saved: 'en', referrer: 'https://evilryo0309.github.io/demos/zombier/?lang=en' }).bar, 'en')
+})
