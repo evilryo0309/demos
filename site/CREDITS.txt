@@ -1,9 +1,8 @@
 The course
 
-The six games began as exercises in The Complete Unity Developer by
-GameDev.tv, https://gdev.tv/cudgithub. The prison story in text101 still uses
-the course's words, with the typing mistakes corrected. Each game's CREDITS.md
-in its own repo says what it follows. The course's repos come with this notice:
+The games began as exercises in The Complete Unity Developer by GameDev.tv,
+https://gdev.tv/cudgithub. Each game's CREDITS.md in its own repo says what it
+follows. The course's repos come with this notice:
 
 MIT License
 
