@@ -2,8 +2,10 @@
 @font-face { font-family: Anybody; src: url(./fonts/anybody.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
 
 :root { --demo-bar: 44px; padding-top: var(--demo-bar); }
-.demo-bar { all: unset; position: absolute; inset: 0 0 auto; height: var(--demo-bar); padding: 0 8px; background: #0f0915; font: 700 14px/var(--demo-bar) Anybody, system-ui, sans-serif; font-stretch: 118%; }
-.demo-bar a { all: unset; display: inline-block; padding: 0 10px; color: #f7f3eb; cursor: pointer; }
+.demo-bar { all: unset; display: flex; position: absolute; inset: 0 0 auto; height: var(--demo-bar); padding: 0 8px; background: #0f0915; font: 14px/var(--demo-bar) system-ui, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+.demo-bar a { all: unset; padding: 0 10px; color: #cfc6da; cursor: pointer; white-space: nowrap; }
+.demo-bar a:first-child { margin-right: auto; color: #f7f3eb; font-family: Anybody, system-ui, sans-serif; font-weight: 700; font-stretch: 118%; }
+html[data-lang='zh'] .demo-bar .t[lang='en'], html[data-lang='en'] .demo-bar .t[lang='zh-Hant'] { display: none; }
 .demo-bar a:hover { color: #e9a546; }
 .demo-bar a:focus-visible { outline: 3px solid #f7f3eb; outline-offset: -3px; }
 /* A page that fills the screen with frames gets what the bar leaves. */

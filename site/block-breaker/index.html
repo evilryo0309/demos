@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="theme-color" content="#0F0915">
-  <title>Block Breaker</title>
+  <title>Block Breaker | Ian Ho</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F0915'/%3E%3Cg fill='none' stroke-width='4'%3E%3Cpath d='M6 12a11 11 0 0 1 20 0' stroke='%23C79EFA'/%3E%3Cpath d='M7 27q9-4 18 0' stroke='%23E9A546' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='17' cy='18' r='3' fill='%23F7F3EB'/%3E%3C/svg%3E">
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #0F0915; color: #F7F3EB }
@@ -15,11 +15,25 @@
     [hidden] { display: none !important }
   </style>
   <link rel="stylesheet" href="../game.css">
+  <script src="../lang.js"></script>
+  <meta name="description" content="打磚塊，一共四關。磚塊繞著中間的轉盤排成一圈一圈，球在碰到擋板之前打掉越多塊，分數越高。 Brick breaking in four levels. The bricks are rings around a dial, and each one you break before the ball meets the paddle again is worth more.">
+  <link rel="canonical" href="https://evilryo0309.github.io/demos/block-breaker/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ian Ho">
+  <meta property="og:title" content="Block Breaker | Ian Ho">
+  <meta property="og:description" content="打磚塊，一共四關。磚塊繞著中間的轉盤排成一圈一圈，球在碰到擋板之前打掉越多塊，分數越高。 Brick breaking in four levels. The bricks are rings around a dial, and each one you break before the ball meets the paddle again is worth more.">
+  <meta property="og:url" content="https://evilryo0309.github.io/demos/block-breaker/">
+  <meta property="og:image" content="https://evilryo0309.github.io/demos/share/block-breaker.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <nav class="bar">
     <a href="https://evilryo0309.github.io/">&larr; Ian Ho</a>
-    <a href="https://github.com/evilryo0309/block-breaker"><span lang="zh-Hant">原始碼</span> <span lang="en">Source</span></a>
+    <a href="../"><span class="t" lang="zh-Hant">所有試玩</span><span class="t" lang="en">All demos</span></a>
+    <a href="https://evilryo0309.github.io/work/block-breaker/"><span class="t" lang="zh-Hant">作品介紹</span><span class="t" lang="en">About</span></a>
+    <a href="https://github.com/evilryo0309/block-breaker"><span class="t" lang="zh-Hant">原始碼</span><span class="t" lang="en">Source</span></a>
   </nav>
   <canvas id="game" tabindex="0" aria-label="Block Breaker"></canvas>
   <div id="loading" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">

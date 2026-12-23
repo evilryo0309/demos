@@ -1,5 +1,7 @@
 @font-face { font-family: Anybody; src: url(./fonts/anybody.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
 @font-face { font-family: 'Ming TC'; src: url(./fonts/serif-tc.woff2) format('woff2'); font-weight: 900; font-display: swap; }
+/* The characters of the 404 page's heading that serif-tc.woff2 lacks. */
+@font-face { font-family: 'Ming TC'; src: url(./fonts/serif-tc-404.woff2) format('woff2'); font-weight: 900; font-display: swap; unicode-range: U+4E00, U+4E0D, U+5230, U+627E, U+9019, U+9801; }
 @font-face { font-family: 'Sans TC'; src: url(./fonts/sans-tc.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 /* The characters of the ScrewMan card that sans-tc.woff2 lacks. */
 @font-face { font-family: 'Sans TC'; src: url(./fonts/sans-tc-screwman.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+4EFD, U+5168, U+5247, U+5403, U+540A, U+5411, U+5B50, U+5F80, U+5F8C, U+6728, U+6A6B, U+6D77, U+6ED1, U+7167, U+7248, U+725B, U+76DC, U+7D72, U+820A, U+82B1, U+8449, U+8778, U+87BA, U+898F, U+8DD1, U+90E8, U+9177, U+98DF; }
@@ -42,6 +44,8 @@ main { padding: 56px var(--gutter) 96px; }
 h1 { font: 900 clamp(38px, 7.2vw, 112px)/1.14 'Ming TC', 'Songti TC', PMingLiU, serif; letter-spacing: -0.015em; text-wrap: balance; }
 html[data-lang='en'] h1 { font-family: var(--latin); font-weight: 700; font-stretch: 84%; line-height: 1; }
 .lead { max-width: 36em; margin: 24px 0 32px; font-size: 18px; text-wrap: pretty; }
+
+.ways { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-top: 32px; font-size: 18px; }
 
 .works { margin-top: 64px; display: grid; gap: 72px; }
 .work { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; color: var(--ink); text-decoration: none; }
