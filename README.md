@@ -13,6 +13,7 @@ This repo holds built files with made-up data. No real person's data is in them.
 | [NonnAI](https://evilryo0309.github.io/demos/nonnai/) | Not public |
 | [Glitch Garden](https://evilryo0309.github.io/demos/glitch-garden/) | [glitch-garden](https://github.com/evilryo0309/glitch-garden) |
 | [Number Wizard](https://evilryo0309.github.io/demos/number-wizard/) | [number-wizard](https://github.com/evilryo0309/number-wizard) |
+| [ScrewMan](https://evilryo0309.github.io/demos/screwman/) | [ScrewMan](https://github.com/evilryo0309/ScrewMan) |
 | [Number Wizard UI](https://evilryo0309.github.io/demos/number-wizard-ui/) | [number-wizard-ui](https://github.com/evilryo0309/number-wizard-ui) |
 | [Text101](https://evilryo0309.github.io/demos/text101/) | [text101](https://github.com/evilryo0309/text101) |
 

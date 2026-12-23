@@ -1,6 +1,8 @@
 @font-face { font-family: Anybody; src: url(./fonts/anybody.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
 @font-face { font-family: 'Ming TC'; src: url(./fonts/serif-tc.woff2) format('woff2'); font-weight: 900; font-display: swap; }
 @font-face { font-family: 'Sans TC'; src: url(./fonts/sans-tc.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+/* The characters of the ScrewMan card that sans-tc.woff2 lacks. */
+@font-face { font-family: 'Sans TC'; src: url(./fonts/sans-tc-screwman.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+4EFD, U+5168, U+5247, U+5403, U+540A, U+5411, U+5B50, U+5F80, U+5F8C, U+6728, U+6A6B, U+6D77, U+6ED1, U+7167, U+7248, U+725B, U+76DC, U+7D72, U+820A, U+82B1, U+8449, U+8778, U+87BA, U+898F, U+8DD1, U+90E8, U+9177, U+98DF; }
 
 /* The portfolio's colour rule: every colour comes from one hue, --h. */
 :root, [style*='--h'] {
