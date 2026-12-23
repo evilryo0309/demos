@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { demos } from './demos.mjs'
+import { dress } from './page.mjs'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '../site')
 const read = (file) => readFileSync(join(site, file), 'utf8')
@@ -41,5 +43,17 @@ for (const name of games) {
     assert.match(read(`${name}/index.html`), /<a href="https:\/\/evilryo0309\.github\.io\/"/)
     const repos = [...read(`${name}/index.html`).matchAll(/https:\/\/github\.com\/evilryo0309[^"]*/g)].map(([address]) => address.toLowerCase())
     assert.deepEqual(repos, [sourceOf(name)].filter(Boolean))
+  })
+}
+
+test('tools/demos.mjs lists every demo, and gives the source that the README gives', () => {
+  assert.deepEqual(demos.map(({ name }) => name).sort(), games.sort())
+  for (const { name, source } of demos) assert.equal(source?.toLowerCase(), sourceOf(name))
+})
+
+for (const demo of demos) {
+  test(`${demo.name} has the bar and the share tags that tools/demos.mjs gives it`, () => {
+    const page = read(`${demo.name}/index.html`)
+    assert.ok(page === dress(page, demo), 'run node tools/add-game.mjs --pages')
   })
 }

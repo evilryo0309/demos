@@ -2,10 +2,11 @@
 @font-face { font-family: Anybody; src: url(./fonts/anybody.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
 
 :root { --bar: 44px; }
-.bar { display: flex; justify-content: space-between; height: var(--bar); padding: 0 8px; background: #0f0915; font: 14px/var(--bar) system-ui, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
-.bar a { padding: 0 10px; color: #cfc6da; text-decoration: none; }
-.bar a:first-child { color: #f7f3eb; font-family: Anybody, system-ui, sans-serif; font-weight: 700; font-stretch: 118%; }
+.bar { display: flex; height: var(--bar); padding: 0 8px; background: #0f0915; font: 14px/var(--bar) system-ui, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+.bar a { padding: 0 10px; color: #cfc6da; text-decoration: none; white-space: nowrap; }
+.bar a:first-child { margin-right: auto; color: #f7f3eb; font-family: Anybody, system-ui, sans-serif; font-weight: 700; font-stretch: 118%; }
 .bar a:hover { color: #e9a546; }
 .bar a:focus-visible { outline: 3px solid #f7f3eb; outline-offset: -3px; }
+html[data-demo-lang='en'] .bar [lang='zh-Hant'], html[data-demo-lang='zh'] .bar [lang='en'] { display: none; }
 canvas { height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); }
 #loading { top: var(--bar); }
