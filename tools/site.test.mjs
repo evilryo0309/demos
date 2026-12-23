@@ -109,4 +109,11 @@ test('the page for a wrong address works at any depth', () => {
   for (const address of addresses) if (address.startsWith('/demos/') && address !== '/demos/') assert.ok(existsSync(join(site, address.slice('/demos/'.length))), address)
 })
 
+test('the NonnAI card says that the page has both languages and the recorded answers are Chinese', () => {
+  const { about } = demosOn(read('index.html')).get('nonnai')
+  assert.match(about, /畫面有中文和英文，錄下來的回答是中文。/)
+  assert.match(about, /The page is in Chinese and English\. The recorded answers are in Chinese/)
+  assert.doesNotMatch(about, /The page is in Chinese\./)
+})
+
 test('kinder-track still has the switch that lang.js listens to', () => assert.match(read('kinder-track/index.html'), /<a id="language"/))
