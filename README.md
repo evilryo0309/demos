@@ -7,20 +7,21 @@ This repo holds built files with made-up data. No real person's data is in them.
 | Play | Source |
 |---|---|
 | [Laser Defender](https://evilryo0309.github.io/demos/laser-defender/) | [laser-defender](https://github.com/evilryo0309/laser-defender) |
+| [kinder-track](https://evilryo0309.github.io/demos/kinder-track/) | Not public |
 | [Block Breaker](https://evilryo0309.github.io/demos/block-breaker/) | [block-breaker](https://github.com/evilryo0309/block-breaker) |
 | [Glitch Garden](https://evilryo0309.github.io/demos/glitch-garden/) | [glitch-garden](https://github.com/evilryo0309/glitch-garden) |
 | [Number Wizard](https://evilryo0309.github.io/demos/number-wizard/) | [number-wizard](https://github.com/evilryo0309/number-wizard) |
 | [Number Wizard UI](https://evilryo0309.github.io/demos/number-wizard-ui/) | [number-wizard-ui](https://github.com/evilryo0309/number-wizard-ui) |
 | [Text101](https://evilryo0309.github.io/demos/text101/) | [text101](https://github.com/evilryo0309/text101) |
 
-Each build is about 5 MB. `unity-build.provenance.json` in a game's folder names the commit it was built from.
+Each Unity build is about 5 MB. `unity-build.provenance.json` in a game's folder names the commit it was built from.
 
 `site/` is exactly what gets published. `tools/check.mjs` decides whether it may be.
 
 ## Putting up or refreshing a game
 
 1. Build the game in its own repo.
-2. Run `node tools/add-game.mjs <build folder> <repo name>`. It replaces `site/<repo name>/` and puts a bar above the game, with a link to the portfolio and one to the source.
+2. Run `node tools/add-game.mjs <build folder> <repo name>`. It replaces `site/<repo name>/` and puts a bar above the game, with a link to the portfolio and one to the source. For an app whose source is not public, add `--app`. The bar then links to the portfolio only, and the table above says "Not public".
 3. For a new game, add it to `site/index.html`.
 4. Run the tests and the check, play the game in a browser under `/demos/<repo name>/`, and open a pull request.
 
@@ -51,4 +52,4 @@ It unpacks gzip files, which is how Unity stores its builds. It cannot see insid
 
 ## Licences
 
-The pages and tools here are under the [MIT licence](LICENSE). `site/CREDITS.txt` covers the course the games began in, the fonts, and Unity.
+The pages and tools here are under the [MIT licence](LICENSE). `site/CREDITS.txt` covers what the works here are built on, such as the course, the fonts and Unity.

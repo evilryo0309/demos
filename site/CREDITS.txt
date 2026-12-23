@@ -1,8 +1,8 @@
 The course
 
-The games began as exercises in The Complete Unity Developer by GameDev.tv,
-https://gdev.tv/cudgithub. Each game's CREDITS.md in its own repo says what it
-follows. The course's repos come with this notice:
+Some of the games began as exercises in The Complete Unity Developer by
+GameDev.tv, https://gdev.tv/cudgithub. The CREDITS.md in each of their repos says
+what it follows. The course's repos come with this notice:
 
 MIT License
 
@@ -38,3 +38,11 @@ Unity
 
 The loader and the engine code in each Build folder are made with Unity and
 belong to Unity Technologies.
+
+
+The apps
+
+The apps are built with React, copyright (c) Meta Platforms, Inc. and
+affiliates, and NonnAI also with Next.js, copyright (c) 2025 Vercel, Inc. Both
+are under the MIT License, whose text is above. The fonts in the folders of the
+apps are under the SIL Open Font License 1.1.
