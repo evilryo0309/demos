@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="theme-color" content="#0F0915">
-  <title>ScrewMan</title>
+  <title>ScrewMan | Ian Ho</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F0915'/%3E%3Cpath d='M7 12V9q1-4 5-4.500v3h3V4h2q7 0 8 5v3z M12.500 12h7v12L16 28l-3.500-4z' fill='%23E9A546'/%3E%3Cpath d='M10 16.500 22 14.500M10 20.500 22 18.500M11.500 24.300 20.500 22.700' stroke='%23E9A546' stroke-width='1.800' stroke-linecap='round'/%3E%3Ccircle cx='20.500' cy='9' r='1.700' fill='%23F7F3EB'/%3E%3C/svg%3E">
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #0F0915; color: #F7F3EB }
@@ -15,11 +15,25 @@
     [hidden] { display: none !important }
   </style>
   <link rel="stylesheet" href="../game.css">
+  <script src="../lang.js"></script>
+  <meta name="description" content="2D 橫向跑酷。海盜螺絲一直往右跑，吃葉子，跳過蝸牛和食人花，滑過吊著的木板。原作是 2015 年的作品，後來找到一份舊版，2026 年照它的規則重做，畫面全部重畫。 A 2D endless runner. A pirate screw runs to the right, takes leaves, jumps snails and biting plants, and slides under hanging planks. The original is from 2015. An old build of it was found, and this 2026 remake follows its rules with all art redrawn.">
+  <link rel="canonical" href="https://evilryo0309.github.io/demos/screwman/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ian Ho">
+  <meta property="og:title" content="ScrewMan | Ian Ho">
+  <meta property="og:description" content="2D 橫向跑酷。海盜螺絲一直往右跑，吃葉子，跳過蝸牛和食人花，滑過吊著的木板。原作是 2015 年的作品，後來找到一份舊版，2026 年照它的規則重做，畫面全部重畫。 A 2D endless runner. A pirate screw runs to the right, takes leaves, jumps snails and biting plants, and slides under hanging planks. The original is from 2015. An old build of it was found, and this 2026 remake follows its rules with all art redrawn.">
+  <meta property="og:url" content="https://evilryo0309.github.io/demos/screwman/">
+  <meta property="og:image" content="https://evilryo0309.github.io/demos/share/screwman.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <nav class="bar">
     <a href="https://evilryo0309.github.io/">&larr; Ian Ho</a>
-    <a href="https://github.com/evilryo0309/screwman"><span lang="zh-Hant">原始碼</span> <span lang="en">Source</span></a>
+    <a href="../"><span class="t" lang="zh-Hant">所有試玩</span><span class="t" lang="en">All demos</span></a>
+    <a href="https://evilryo0309.github.io/work/screwman/"><span class="t" lang="zh-Hant">作品介紹</span><span class="t" lang="en">About</span></a>
+    <a href="https://github.com/evilryo0309/screwman"><span class="t" lang="zh-Hant">原始碼</span><span class="t" lang="en">Source</span></a>
   </nav>
   <canvas id="game" tabindex="0" aria-label="ScrewMan"></canvas>
   <div id="loading" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
