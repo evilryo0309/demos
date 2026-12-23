@@ -50,4 +50,4 @@ It unpacks gzip files, which is how Unity stores its builds. It cannot see insid
 
 ## Licences
 
-The pages and tools here are under the [MIT licence](LICENSE). `site/CREDITS.txt` covers the course the games began in, the fonts, and Unity.
+The pages and tools here are under the [MIT licence](LICENSE). `site/CREDITS.txt` covers what the works here are built on, such as the course, the fonts and Unity.
