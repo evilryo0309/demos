@@ -6,6 +6,7 @@ This repo holds built files with made-up data. No real person's data is in them.
 
 | Play | Source |
 |---|---|
+| [Ledgerly](https://evilryo0309.github.io/demos/ledgerly/) | Not public |
 | [Laser Defender](https://evilryo0309.github.io/demos/laser-defender/) | [laser-defender](https://github.com/evilryo0309/laser-defender) |
 | [Block Breaker](https://evilryo0309.github.io/demos/block-breaker/) | [block-breaker](https://github.com/evilryo0309/block-breaker) |
 | [Glitch Garden](https://evilryo0309.github.io/demos/glitch-garden/) | [glitch-garden](https://github.com/evilryo0309/glitch-garden) |
