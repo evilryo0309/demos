@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-cli",
+    "version": "1.4.0"
+  },
+  "outcome": "success",
+  "exitCode": 0,
+  "startedAt": "2026-12-23T12:55:29.721Z",
+  "endedAt": "2026-12-23T12:58:13.732Z",
+  "editor": {
+    "version": "6000.7.1f1",
+    "changeset": "d6f3d73be958",
+    "architecture": "x86_64"
+  },
+  "build": {
+    "target": "WebGL",
+    "executeMethod": "WebBuilder.Build",
+    "logFile": "Logs/build-WebGL-1798030529361.log"
+  },
+  "source": {
+    "vcs": "git",
+    "revision": "6634ed1af2a2c7c1a14a4e352f3acc895fda37bf",
+    "dirty": false
+  },
+  "packages": {
+    "source": "packages-lock.json",
+    "entries": {
+      "com.unity.ext.nunit": "2.1.1",
+      "com.unity.test-framework": "1.9.0",
+      "com.unity.modules.audio": "1.0.0",
+      "com.unity.modules.jsonserialize": "1.0.0"
+    }
+  }
+}

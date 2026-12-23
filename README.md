@@ -1,5 +1,53 @@
 # demos
 
-Browser builds of Ian Ho's side projects, for <https://evilryo0309.github.io/demos/>.
+Browser builds of Ian Ho's side projects, at <https://evilryo0309.github.io/demos/>.
 
-This repo holds built files, not source. Nothing is up yet.
+This repo holds built files with made-up data. No real person's data is in them. The source of each game is in its own repo.
+
+| Play | Source |
+|---|---|
+| [Laser Defender](https://evilryo0309.github.io/demos/laser-defender/) | [laser-defender](https://github.com/evilryo0309/laser-defender) |
+| [Block Breaker](https://evilryo0309.github.io/demos/block-breaker/) | [block-breaker](https://github.com/evilryo0309/block-breaker) |
+| [Glitch Garden](https://evilryo0309.github.io/demos/glitch-garden/) | [glitch-garden](https://github.com/evilryo0309/glitch-garden) |
+| [Number Wizard](https://evilryo0309.github.io/demos/number-wizard/) | [number-wizard](https://github.com/evilryo0309/number-wizard) |
+| [Number Wizard UI](https://evilryo0309.github.io/demos/number-wizard-ui/) | [number-wizard-ui](https://github.com/evilryo0309/number-wizard-ui) |
+
+Each build is about 5 MB. `unity-build.provenance.json` in a game's folder names the commit it was built from.
+
+`site/` is exactly what gets published. `tools/check.mjs` decides whether it may be.
+
+## Putting up or refreshing a game
+
+1. Build the game in its own repo.
+2. Run `node tools/add-game.mjs <build folder> <repo name>`. It replaces `site/<repo name>/` and puts a bar above the game, with a link to the portfolio and one to the source.
+3. For a new game, add it to `site/index.html`.
+4. Run the tests and the check, play the game in a browser under `/demos/<repo name>/`, and open a pull request.
+
+Every pull request runs the tests and the check. A push to `main` runs them again and publishes `site/` only when they pass. Old builds stay in this repo's history.
+
+## The check
+
+It needs Node 22 and nothing else.
+
+```sh
+node --test              # tests of the tools and of the links in site/
+node tools/check.mjs     # checks everything in site/
+```
+
+The check refuses to publish when it finds one of these, and prints the file and line:
+
+| Rule | What it finds |
+|---|---|
+| `source-map` | A `.map` file, a comment that names one, or source text inside a data file |
+| `key` | An API key, a token, a private key, or the ID or address of a real Firebase project |
+| `local-path` | A path on somebody's computer, in any file, binary files included |
+| `absolute-link` | A link that starts with `/` and has no file behind it under `/demos/` |
+| `other-host` | A script, font, picture, form, frame or request that goes to another host |
+
+Links a visitor may click, such as one to GitHub, are fine. So are two things Unity writes into every build: the folder its own installer uses, and names such as `/dev/stdout`.
+
+It unpacks gzip files, which is how Unity stores its builds. It cannot see inside other packed files, or an address that code builds from pieces. So also watch a new game's requests in a browser before it goes up.
+
+## Licences
+
+The pages and tools here are under the [MIT licence](LICENSE). `site/CREDITS.txt` covers the course the games began in, the fonts, and Unity.
