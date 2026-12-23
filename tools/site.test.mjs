@@ -57,3 +57,22 @@ for (const demo of demos) {
     assert.ok(page === dress(page, demo), 'run node tools/add-game.mjs --pages')
   })
 }
+
+const metaTags = (page) => Object.fromEntries([...page.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)"/g)].map(([, name, content]) => [name, content]))
+
+test('the front page has the tags that a shared link shows', () => {
+  const page = read('index.html')
+  const tags = metaTags(page)
+  for (const name of ['description', 'og:type', 'og:title', 'og:description', 'twitter:card']) assert.ok(tags[name], name)
+  assert.equal(tags['og:url'], 'https://evilryo0309.github.io/demos/')
+  assert.match(page, /<link rel="canonical" href="https:\/\/evilryo0309\.github\.io\/demos\/"/)
+})
+
+for (const name of ['', ...games]) {
+  test(`the picture that a shared link to /demos/${name} shows is a PNG of 1200 by 630 on the site`, () => {
+    const [, file] = /^https:\/\/evilryo0309\.github\.io\/demos\/(.+)$/.exec(metaTags(read(join(name, 'index.html')))['og:image'])
+    const picture = readFileSync(join(site, file))
+    assert.equal(picture.toString('latin1', 1, 4), 'PNG')
+    assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)], [1200, 630])
+  })
+}
