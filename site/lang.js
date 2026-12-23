@@ -12,9 +12,7 @@
     document.title = titles[lang]
     point()
   }
-  try {
-    if (localStorage.getItem('lang') === 'en') show('en')
-  } catch {}
+  show(visitorLanguage())
   addEventListener('DOMContentLoaded', point)
   addEventListener('click', (event) => {
     if (!event.target.closest('[data-lang-switch]')) return
