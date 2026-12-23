@@ -36,7 +36,7 @@ Every pull request runs the tests and the check. A push to `main` runs them agai
 
 ## Languages
 
-`site/lang.js` picks Chinese or English, in this order: `?lang=` in the address, the language the visitor chose before (the portfolio shares that choice), the language of the browser. It puts the choice in the address, because that is where the games read it. NonnAI and one story in Text101 are in Chinese only, and their cards say so.
+`site/lang.js` picks Chinese or English, in this order: `?lang=` in the address, the language the visitor chose before (the portfolio shares that choice), the language of the browser. It puts the choice in the address, because that is where the games read it. NonnAI's recorded answers and one story in Text101 are in Chinese only, and their cards say so.
 
 `site/404.html` is what GitHub Pages shows for an address under `/demos/` that has no page.
 
