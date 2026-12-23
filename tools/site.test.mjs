@@ -14,6 +14,20 @@ test('the front page links to every game, and to nothing that is not there', () 
   assert.deepEqual(linked.sort(), games.sort())
 })
 
+test('the README lists every game, and nothing that is not there', () => {
+  const listed = [...read('../README.md').matchAll(/\]\(https:\/\/evilryo0309\.github\.io\/demos\/([a-z0-9-]+)\/\)/g)].map(([, name]) => name)
+  assert.deepEqual(listed.sort(), games.sort())
+})
+
+test('every picture belongs to a game on the site', () => {
+  const shown = readdirSync(join(site, 'pictures')).map((file) => file.replace(/-\d+\.webp$/, ''))
+  assert.deepEqual([...new Set(shown)].sort(), games.sort())
+})
+
+test('the README says the data is made up', () => {
+  assert.match(read('../README.md'), /made-up data/)
+})
+
 for (const name of games) {
   test(`${name} links to the portfolio and to its source`, () => {
     assert.match(read(`${name}/index.html`), /<a href="https:\/\/evilryo0309\.github\.io\/"/)
