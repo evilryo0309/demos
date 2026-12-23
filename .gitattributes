@@ -1,0 +1,2 @@
+# Built files. A clone gets them byte for byte as they are published, on Windows too.
+site/** -text
