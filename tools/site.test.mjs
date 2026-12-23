@@ -58,6 +58,23 @@ for (const demo of demos) {
   })
 }
 
+test('the 404 page links to the demos and to the portfolio, and works at any depth', () => {
+  const page = read('404.html')
+  assert.match(page, /<a href="\/demos\/"/)
+  assert.match(page, /<a href="https:\/\/evilryo0309\.github\.io\/"/)
+  const addresses = [...page.matchAll(/(?:href|src)="([^"]*)"/g)].map(([, address]) => address)
+  assert.deepEqual(addresses.filter((address) => !/^(?:\/demos\/|https:\/\/evilryo0309\.github\.io\/)/.test(address)), [])
+})
+
+for (const page of ['404.html', 'index.html']) {
+  test(`${page} says everything in Chinese and in English, and picks one before first paint`, () => {
+    const html = read(page)
+    assert.equal(html.match(/class="t" lang="zh-Hant"/g).length, html.match(/class="t" lang="en"/g).length)
+    assert.match(html, /language\.js"><\/script>\s*<script src="[^"]*\/lang\.js"><\/script>[\s\S]*<\/head>/)
+    assert.match(html, /<button type="button" data-lang-switch>/)
+  })
+}
+
 const metaTags = (page) => Object.fromEntries([...page.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)"/g)].map(([, name, content]) => [name, content]))
 
 test('the front page has the tags that a shared link shows', () => {
