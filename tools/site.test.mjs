@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { demosOn, dressed, isAppPage } from './page.mjs'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '../site')
 const read = (file) => readFileSync(join(site, file), 'utf8')
@@ -43,3 +44,47 @@ for (const name of games) {
     assert.deepEqual(repos, [sourceOf(name)].filter(Boolean))
   })
 }
+
+const demos = 'https://evilryo0309.github.io/demos/'
+const tagsOf = (page) => Object.fromEntries([...page.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)"/g)].map(([, name, content]) => [name, content]))
+const hasBoth = (text) => /\p{Script=Han}/u.test(text) && /[a-z]{3} [a-z]{2}/i.test(text)
+
+/** Width and height of a JPEG file, from its frame header. */
+function sizeOf(jpeg) {
+  assert.equal(jpeg.readUInt16BE(0), 0xffd8, 'not a JPEG file')
+  for (let at = 2; at < jpeg.length; at += 2 + jpeg.readUInt16BE(at + 2)) {
+    const marker = jpeg[at + 1]
+    if (marker >= 0xc0 && marker <= 0xc2) return [jpeg.readUInt16BE(at + 7), jpeg.readUInt16BE(at + 5)]
+  }
+  return undefined
+}
+
+for (const [name, address, picture] of [['', demos, 'demos'], ...games.map((game) => [`${game}/`, `${demos}${game}/`, game])]) {
+  test(`a shared link to /demos/${name} shows a title, words in both languages and a picture`, () => {
+    const page = read(`${name}index.html`)
+    const tags = tagsOf(page)
+    assert.match(page, /<title>[^<]+<\/title>/)
+    assert.ok(tags.description)
+    assert.ok(hasBoth(tags['og:description']), tags['og:description'])
+    assert.match(tags['og:title'], / \| Ian Ho$/)
+    assert.equal(tags['og:url'], address)
+    assert.ok(page.includes(`<link rel="canonical" href="${address}"`))
+    assert.equal(tags['twitter:card'], 'summary_large_image')
+    assert.equal(tags['og:image'], `${demos}share/${picture}.jpg`)
+    assert.deepEqual(sizeOf(readFileSync(join(site, `share/${picture}.jpg`))), [1200, 630])
+  })
+}
+
+for (const name of games) {
+  test(`${name} has today's bar and words. If not, run: node tools/add-game.mjs --refresh`, () => {
+    const page = read(`${name}/index.html`)
+    assert.equal(page, dressed(page, demosOn(read('index.html')).get(name), isAppPage(page)))
+  })
+}
+
+// The three first games share one page on the portfolio.
+for (const [name, work] of [['laser-defender', 'laser-defender'], ['number-wizard', 'first-steps-in-unity'], ['number-wizard-ui', 'first-steps-in-unity'], ['text101', 'first-steps-in-unity'], ['ledgerly', 'ledgerly']]) {
+  test(`${name} links to /work/${work}/ on the portfolio`, () => assert.ok(read(`${name}/index.html`).includes(`href="https://evilryo0309.github.io/work/${work}/"`)))
+}
+
+test('kinder-track still has the switch that lang.js listens to', () => assert.match(read('kinder-track/index.html'), /<a id="language"/))
