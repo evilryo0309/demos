@@ -87,4 +87,18 @@ for (const [name, work] of [['laser-defender', 'laser-defender'], ['number-wizar
   test(`${name} links to /work/${work}/ on the portfolio`, () => assert.ok(read(`${name}/index.html`).includes(`href="https://evilryo0309.github.io/work/${work}/"`)))
 }
 
+test('a wrong address shows a page of this site, with a way to the demos and to the portfolio', () => {
+  const page = read('404.html')
+  assert.match(page, /找不到這一頁/)
+  assert.match(page, /That page is not here/)
+  assert.match(page, /<a href="\/demos\/"/)
+  assert.match(page, /<a href="https:\/\/evilryo0309\.github\.io\/"/)
+})
+
+test('the page for a wrong address works at any depth', () => {
+  const addresses = [...read('404.html').matchAll(/(?:href|src)="([^"]+)"/g)].map(([, address]) => address)
+  assert.deepEqual(addresses.filter((address) => !/^(?:\/demos\/|https:\/\/evilryo0309\.github\.io\/)/.test(address)), [])
+  for (const address of addresses) if (address.startsWith('/demos/') && address !== '/demos/') assert.ok(existsSync(join(site, address.slice('/demos/'.length))), address)
+})
+
 test('kinder-track still has the switch that lang.js listens to', () => assert.match(read('kinder-track/index.html'), /<a id="language"/))
