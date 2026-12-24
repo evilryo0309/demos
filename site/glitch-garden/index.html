@@ -50,14 +50,14 @@
     delete WebAssembly.promising
     delete WebAssembly.Suspending
   </script>
-  <script src="Build/glitch-garden.loader.js"></script>
+  <script src="Build/gg-web.loader.js"></script>
   <script>
     const loading = document.getElementById('loading')
     const hand = document.getElementById('hand')
     createUnityInstance(document.getElementById('game'), {
-      dataUrl: 'Build/glitch-garden.data.unityweb',
-      frameworkUrl: 'Build/glitch-garden.framework.js.unityweb',
-      codeUrl: 'Build/glitch-garden.wasm.unityweb',
+      dataUrl: 'Build/gg-web.data.unityweb',
+      frameworkUrl: 'Build/gg-web.framework.js.unityweb',
+      codeUrl: 'Build/gg-web.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Ian Ho",
       productName: "Glitch Garden",

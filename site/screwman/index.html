@@ -52,14 +52,14 @@
     // The right mouse button slides.
     document.getElementById('game').addEventListener('contextmenu', (event) => event.preventDefault())
   </script>
-  <script src="Build/screwman.loader.js"></script>
+  <script src="Build/ScrewMan.loader.js"></script>
   <script>
     const loading = document.getElementById('loading')
     const hand = document.getElementById('hand')
     createUnityInstance(document.getElementById('game'), {
-      dataUrl: 'Build/screwman.data.unityweb',
-      frameworkUrl: 'Build/screwman.framework.js.unityweb',
-      codeUrl: 'Build/screwman.wasm.unityweb',
+      dataUrl: 'Build/ScrewMan.data.unityweb',
+      frameworkUrl: 'Build/ScrewMan.framework.js.unityweb',
+      codeUrl: 'Build/ScrewMan.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Ian Ho",
       productName: "ScrewMan",

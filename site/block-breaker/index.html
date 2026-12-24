@@ -50,14 +50,14 @@
     delete WebAssembly.promising
     delete WebAssembly.Suspending
   </script>
-  <script src="Build/block-breaker.loader.js"></script>
+  <script src="Build/bb-web.loader.js"></script>
   <script>
     const loading = document.getElementById('loading')
     const hand = document.getElementById('hand')
     createUnityInstance(document.getElementById('game'), {
-      dataUrl: 'Build/block-breaker.data.unityweb',
-      frameworkUrl: 'Build/block-breaker.framework.js.unityweb',
-      codeUrl: 'Build/block-breaker.wasm.unityweb',
+      dataUrl: 'Build/bb-web.data.unityweb',
+      frameworkUrl: 'Build/bb-web.framework.js.unityweb',
+      codeUrl: 'Build/bb-web.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Ian Ho",
       productName: "Block Breaker",
