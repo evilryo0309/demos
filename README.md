@@ -42,10 +42,10 @@ Every pull request runs the tests and the check. A push to `main` runs them agai
 
 ## The check
 
-It needs Node 22 and nothing else.
+The check needs Node 22 and nothing else. The tests also open the front page and the 404 page in Chrome, without a window, at phone sizes. Set `CHROME` to its path when it is not in the usual place.
 
 ```sh
-node --test              # tests of the tools and of the links in site/
+node --test              # tests of the tools, of the links in site/ and of its phone layout
 node tools/check.mjs     # checks everything in site/
 ```
 

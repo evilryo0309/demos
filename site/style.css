@@ -69,3 +69,16 @@ html[data-lang='en'] h1 { font-family: var(--latin); font-weight: 700; font-stre
   .works { margin-top: 40px; gap: 56px; }
   .work { grid-template-columns: minmax(0, 1fr); }
 }
+/* On a phone the heading fits its nine characters on one line, and each card shows one picture, large enough to see. */
+@media (max-width: 760px), (max-height: 500px) {
+  html[data-lang='zh'] h1 { font-size: clamp(min(38px, 9.4vw), 7.2vw, 112px); }
+  .words strong { text-wrap: balance; }
+  .cover { aspect-ratio: 5 / 4; }
+  .cover img { width: 60%; }
+  .cover img + img { display: none; }
+}
+/* A thumb needs 44 px. */
+@media (max-width: 900px), (max-height: 500px) {
+  .bar a, .bar button, .ways a { display: inline-flex; align-items: center; min-height: 44px; }
+  .bar button { justify-content: flex-end; min-width: 44px; }
+}
