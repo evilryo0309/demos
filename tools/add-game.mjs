@@ -6,13 +6,16 @@
  *   node tools/add-game.mjs --refresh
  *
  * The demo goes to site/<repo name>/ and replaces what was there. Its name and words come from its card on the front page,
- * so that card comes first. --app is for an app whose source is not public: its bar has no link to a source.
+ * so that card comes first. The files of a game are named after the commit of its build, and the one build that is live on
+ * origin/main stays beside them, for a player whose browser still holds the old page. --app is for an app whose source is not public: its bar has no link to a source.
  * --refresh does only the bar and the tags, on every page that is there.
  */
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { buildName, isGame, misfits, namedOn, renamed } from './game-files.mjs'
 import { demosOn, dressed, isAppPage } from './page.mjs'
 
 const ownSite = join(dirname(fileURLToPath(import.meta.url)), '../site')
@@ -40,21 +43,82 @@ function refresh(site) {
   return 0
 }
 
+/** Every file under a folder, by its path with forward slashes. */
+function filesIn(folder) {
+  if (!existsSync(folder)) return new Map()
+  const names = readdirSync(folder, { recursive: true }).filter((name) => statSync(join(folder, name)).isFile())
+  return new Map(names.map((name) => [name.replaceAll('\\', '/'), readFileSync(join(folder, name))]))
+}
+
+const textOf = (files, name) => String(files.get(name) ?? '')
+const buildFiles = (files) => [...files.keys()].filter((name) => name.startsWith('Build/')).map((name) => name.slice('Build/'.length))
+
+/**
+ * The files of the game that players have now: those on origin/main, because a push there publishes. The folder itself may
+ * hold an update that never went out. A site that is not on an origin/main is taken as it stands.
+ */
+function liveGame(site, name) {
+  const git = (...args) => spawnSync('git', ['-C', site, ...args], { maxBuffer: Infinity, windowsHide: true })
+  if (git('cat-file', '-e', 'origin/main:./index.html').status !== 0) return filesIn(join(site, name))
+  const names = String(git('ls-tree', '-r', '-z', '--name-only', '--full-tree', `origin/main:./${name}`).stdout).split('\0').filter(Boolean)
+  return new Map(names.map((file) => {
+    const { status, stdout, stderr } = git('cat-file', 'blob', `origin/main:./${name}/${file}`)
+    if (status !== 0) throw new Error(`git cannot read ${name}/${file} on origin/main: ${stderr}`)
+    return [file, stdout]
+  }))
+}
+
+/**
+ * The files of a game after an update. A browser keeps each file for 10 minutes and may bring back the page alone, so a
+ * file never changes under its name, and the build that is live now stays beside the new one.
+ */
+function gameUpdate(name, built, live) {
+  const [misfit] = misfits(textOf(built, 'index.html'), buildFiles(built))
+  if (misfit) return { problem: misfit }
+  const newName = buildName(name, textOf(built, 'unity-build.provenance.json'))
+  if (!newName) return { problem: 'unity-build.provenance.json in the build names no commit' }
+
+  const { page, renames } = renamed(textOf(built, 'index.html'), newName)
+  const stray = buildFiles(built).find((file) => !renames.has(file))
+  if (stray) return { problem: `Build/${stray} is in the build and not on its page` }
+
+  const files = new Map([...built].map(([file, content]) => [file.startsWith('Build/') ? `Build/${renames.get(file.slice('Build/'.length))}` : file, content]))
+  files.set('index.html', page)
+
+  const liveFiles = buildFiles(live).map((file) => `Build/${file}`)
+  for (const file of liveFiles) {
+    const twin = [...files.keys()].find((other) => other.toLowerCase() === file.toLowerCase())
+    if (twin && (twin !== file || !files.get(twin).equals(live.get(file)))) return { problem: `${file} is already live with other content or letter case. Build the game from a new commit` }
+  }
+  const liveNow = namedOn(textOf(live, 'index.html')).map((file) => `Build/${file}`)
+  const isLiveNow = liveNow.some((file) => files.has(file))
+  for (const file of liveFiles) if (isLiveNow || liveNow.includes(file)) files.set(file, live.get(file))
+  return { files }
+}
+
 function add({ build, name, site, app }) {
   const demo = demosIn(site).get(name)
   if (!demo) {
     console.log(`${name} is not in ${join(site, 'index.html')}. Give it a card there first.`)
     return 1
   }
-  const page = dressed(readFileSync(join(build, 'index.html'), 'utf8'), demo, app)
+  const built = filesIn(build)
+  const { files, problem } = isGame(textOf(built, 'index.html'), buildFiles(built)) ? gameUpdate(name, built, liveGame(site, name)) : { files: built }
+  if (problem) {
+    console.log(`${name} stays as it is: ${problem}`)
+    return 1
+  }
+  const page = dressed(textOf(files, 'index.html'), demo, app)
   if (!page) {
     console.log(`No place for the bar in ${join(build, 'index.html')}`)
     return 1
   }
   const folder = join(site, name)
   rmSync(folder, { recursive: true, force: true })
-  cpSync(build, folder, { recursive: true })
-  writeFileSync(join(folder, 'index.html'), page)
+  for (const [file, content] of files.set('index.html', page)) {
+    mkdirSync(dirname(join(folder, file)), { recursive: true })
+    writeFileSync(join(folder, file), content)
+  }
   console.log(`Added ${name}`)
   return 0
 }
