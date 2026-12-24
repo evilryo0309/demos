@@ -6,8 +6,9 @@
  *   node tools/add-game.mjs --refresh
  *
  * The demo goes to site/<repo name>/ and replaces what was there. Its name and words come from its card on the front page,
- * so that card comes first. The files of a game are named after the commit of its build, and the one build that is live on
- * origin/main stays beside them, for a player whose browser still holds the old page. --app is for an app whose source is not public: its bar has no link to a source.
+ * so that card comes first. --app is for an app whose source is not public: its bar has no link to a source.
+ * The files of a game are named after the commit of its build. The one build that is live on origin/main stays beside them,
+ * for a player whose browser still holds the old page.
  * --refresh does only the bar and the tags, on every page that is there.
  */
 import { spawnSync } from 'node:child_process'
