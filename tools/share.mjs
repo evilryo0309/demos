@@ -9,20 +9,14 @@
  * Test Exclusion: it only lays out a page and has Chrome photograph it. tools/site.test.mjs checks what it leaves.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { chrome } from './chrome.mjs'
 import { demosOn } from './page.mjs'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '../site')
-const chrome = [
-  process.env.CHROME,
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome',
-].find((path) => path && existsSync(path))
-
 const frontPage = readFileSync(join(site, 'index.html'), 'utf8')
 const demos = demosOn(frontPage)
 const hueOf = (name) => new RegExp(`--h:(\\d+)">\\s*<a class="work" href="\\./${name}/"`).exec(frontPage)[1]
