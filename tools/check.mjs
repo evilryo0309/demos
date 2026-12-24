@@ -13,6 +13,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
+import { buildName, isGame, misfits, namedOn } from './game-files.mjs'
 
 const ownHost = 'evilryo0309.github.io'
 /** Named in code as a namespace, an error page or a link to follow. Loading from one is still refused. */
@@ -140,6 +141,18 @@ function* findings(name, text, isServed) {
   }
 }
 
+/** Why the game in a folder of the site would not start, or would give a returning player old code with new data. */
+function gameProblems(folder, game, names, isOnSite) {
+  const text = (name) => (names.includes(`${game}${name}`) ? readFileSync(join(folder, game, name), 'utf8') : '')
+  const page = text('index.html')
+  const files = names.filter((name) => name.startsWith(`${game}Build/`)).map((name) => name.slice(`${game}Build/`.length))
+  if (!isGame(page, files)) return []
+  const problems = misfits(page, files)
+  const name = buildName(game.slice(0, -1), text('unity-build.provenance.json'))
+  const isNamed = !isOnSite || (name && namedOn(page).every((file) => file.startsWith(`${name}.`)))
+  return isNamed ? problems : [...problems, `the page does not name files of ${name ?? 'a commit in unity-build.provenance.json'}. Put the build in with tools/add-game.mjs`]
+}
+
 function main([folder = join(dirname(fileURLToPath(import.meta.url)), '../site'), demo]) {
   const served = demo ? `/demos/${demo}/` : '/demos/'
   const names = readdirSync(folder, { recursive: true, encoding: 'utf8' })
@@ -161,6 +174,12 @@ function main([folder = join(dirname(fileURLToPath(import.meta.url)), '../site')
     for (const { rule, line, hint } of findings(inside.name, inside.text, isServed)) {
       count++
       console.log(`${rule} ${name}:${line} ${hint}`)
+    }
+  }
+  for (const page of names.filter((name) => /(?:^|\/)index\.html$/.test(name))) {
+    for (const problem of gameProblems(folder, page.slice(0, -'index.html'.length), names, !demo)) {
+      count++
+      console.log(`game-files ${page}:1 ${problem}`)
     }
   }
   console.log(count ? `Do not publish: ${count} found in ${names.length} files, served at ${served}` : `Safe to publish: ${names.length} files, served at ${served}`)

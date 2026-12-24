@@ -16,15 +16,15 @@ const clean = {
   'assets/dot.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
 }
 
-/** Writes the files to a sample folder and runs the real command on it, as the demo named "sample". */
-function check(files) {
+/** Writes the files to a sample folder and runs the real command on it, as the demo named "sample" or, with no name, as the site. */
+function check(files, demo = ['sample']) {
   const folder = mkdtempSync(join(tmpdir(), 'demos-check-'))
   try {
     for (const [name, content] of Object.entries(files)) {
       mkdirSync(dirname(join(folder, name)), { recursive: true })
       writeFileSync(join(folder, name), content)
     }
-    const run = spawnSync(process.execPath, [script, folder, 'sample'], { encoding: 'utf8', windowsHide: true })
+    const run = spawnSync(process.execPath, [script, folder, ...demo], { encoding: 'utf8', windowsHide: true })
     return { code: run.status, out: run.stdout + run.stderr }
   } finally {
     rmSync(folder, { recursive: true, force: true })
@@ -202,4 +202,42 @@ const fineHosts = {
 for (const [name, files] of Object.entries(fineHosts)) test(`accepts ${name}`, () => {
   const { code, out } = check({ ...clean, ...files })
   assert.equal(code, 0, out)
+})
+
+const gamePage = (name, { loader = name, data = name } = {}) => `<!doctype html><script src="Build/${loader}.loader.js"></script><script>start({
+dataUrl: 'Build/${data}.data.unityweb', frameworkUrl: 'Build/${name}.framework.js.unityweb', codeUrl: 'Build/${name}.wasm.unityweb' })</script>`
+const buildOf = (name) => Object.fromEntries(['loader.js', 'data.unityweb', 'framework.js.unityweb', 'wasm.unityweb'].map((kind) => [`Build/${name}.${kind}`, 'packed']))
+const madeFrom = (commit) => ({ 'unity-build.provenance.json': JSON.stringify({ source: { revision: commit.repeat(40) } }, null, 2) })
+const inGame = (files) => Object.fromEntries(Object.entries(files).map(([file, content]) => [`game/${file}`, content]))
+
+const fits = { 'index.html': gamePage('game-22222222'), ...buildOf('game-22222222'), ...buildOf('Game'), ...madeFrom('2') }
+
+test('a game whose page names one whole build passes, with an older build beside it', () => {
+  const { code, out } = check(inGame(fits), [])
+  assert.equal(code, 0, out)
+})
+
+test('a build that still has the names Unity gave it passes before it is copied', () => {
+  const { code, out } = check({ 'index.html': gamePage('Game'), ...buildOf('Game'), ...madeFrom('2') })
+  assert.equal(code, 0, out)
+})
+
+const { 'Build/game-22222222.wasm.unityweb': _, ...noWasm } = fits
+for (const [name, files] of Object.entries({
+  'names a file that is not there': noWasm,
+  'names a file in another letter case': { ...fits, 'index.html': gamePage('game-22222222', { data: 'Game-22222222' }) },
+  'mixes two builds': { ...fits, 'index.html': gamePage('game-22222222', { data: 'Game' }) },
+  'names no data file': { ...fits, 'index.html': gamePage('game-22222222').replace(/dataUrl: '[^']*',/, '') },
+  'names none of the files in its Build folder': { ...fits, 'index.html': '<!doctype html>' },
+  'names a build of another commit than the provenance file': { ...fits, ...madeFrom('3') },
+  'names files that do not carry their commit': { ...fits, 'index.html': gamePage('Game') },
+  'has no provenance file': { ...fits, 'unity-build.provenance.json': '{}' },
+})) test(`refuses a game when its page ${name}`, () => {
+  const { code, out } = check(inGame(files), [])
+  assert.equal(code, 1, out)
+  assert.match(out, /^game-files game\/index\.html:1 /m)
+})
+
+test('refuses a build whose page mixes two builds before it is copied', () => {
+  refuses('game-files', { 'index.html': gamePage('Game', { data: 'Old' }), ...buildOf('Game'), ...buildOf('Old') })
 })

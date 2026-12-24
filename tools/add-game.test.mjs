@@ -166,3 +166,140 @@ test('a page with no place for the bar is refused, and the old game stays', () =
 })
 
 for (const name of ['../elsewhere', 'Sample', '']) test(`"${name}" is refused as a repo name`, () => assert.equal(add(name).code, 2))
+
+const kinds = ['loader.js', 'data.unityweb', 'framework.js.unityweb', 'wasm.unityweb']
+const commit = { one: '1'.repeat(40), two: '2'.repeat(40), three: '3'.repeat(40) }
+
+/** A web build as Unity leaves it. `mark` is what its files hold. */
+function unityBuild(revision, { stem = 'Sample', mark = revision } = {}) {
+  const files = kinds.map((kind) => [`Build/${stem}.${kind}`, `${kind} of ${mark}`])
+  const [loader, data, framework, wasm] = files.map(([file]) => file)
+  const calls = `<script src="${loader}"></script><script>start({ dataUrl: '${data}', frameworkUrl: '${framework}', codeUrl: '${wasm}' })</script>`
+  return {
+    'index.html': builtPage.replace('</canvas>', `</canvas>${calls}`),
+    'unity-build.provenance.json': JSON.stringify({ source: { revision } }),
+    ...Object.fromEntries(files),
+  }
+}
+
+/** A clone of a published site. `publish` does what landing a change on main does. */
+function publishedSite(t, game = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'demos-update-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const write = (files) => {
+    for (const [file, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, file)), { recursive: true })
+      writeFileSync(join(root, file), content)
+    }
+  }
+  const git = (...args) => assert.equal(spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.net', '-c', 'core.autocrlf=false', ...args], { windowsHide: true }).status, 0)
+  const publish = () => {
+    git('add', '--all', 'site')
+    git('commit', '--quiet', '--allow-empty', '--message=publish')
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  }
+  write(under('site', { 'index.html': frontPage, ...under('sample-game', game) }))
+  git('init', '--quiet')
+  publish()
+  const read = (file) => readFileSync(join(root, 'site/sample-game', file), 'utf8')
+  return {
+    publish,
+    read,
+    update(build) {
+      rmSync(join(root, 'build'), { recursive: true, force: true })
+      write(under('build', build))
+      const done = spawnSync(process.execPath, [script, join(root, 'build'), 'sample-game', join(root, 'site')], { encoding: 'utf8', windowsHide: true })
+      return { code: done.status, out: done.stdout + done.stderr }
+    },
+    files: () => readdirSync(join(root, 'site/sample-game/Build')).sort(),
+    named: () => [...read('index.html').matchAll(/Build\/([^"']+)/g)].map(([, file]) => file),
+  }
+}
+
+const filesOf = (...stems) => stems.flatMap((stem) => kinds.map((kind) => `${stem}.${kind}`)).sort()
+
+test('an update names its files after its commit, and keeps the live build for a player who still has the old page', (t) => {
+  const site = publishedSite(t, unityBuild(commit.one, { stem: 'Sample-Game' }))
+  const { code, out } = site.update(unityBuild(commit.two, { stem: 'Sample-Game' }))
+  assert.equal(code, 0, out)
+  assert.deepEqual(site.files(), filesOf('Sample-Game', 'sample-game-22222222'))
+  assert.deepEqual(site.named().sort(), filesOf('sample-game-22222222'))
+  for (const kind of kinds) {
+    assert.equal(site.read(`Build/Sample-Game.${kind}`), `${kind} of ${commit.one}`)
+    assert.equal(site.read(`Build/sample-game-22222222.${kind}`), `${kind} of ${commit.two}`)
+  }
+})
+
+test('the same build put in twice gives the same site', (t) => {
+  const site = publishedSite(t, unityBuild(commit.one))
+  site.update(unityBuild(commit.two))
+  const page = site.read('index.html')
+  assert.equal(site.update(unityBuild(commit.two)).code, 0)
+  assert.deepEqual(site.files(), filesOf('Sample', 'sample-game-22222222'))
+  assert.equal(site.read('index.html'), page)
+})
+
+test('the live build put in again keeps the build before it, whatever was tried in between', (t) => {
+  const site = publishedSite(t, unityBuild(commit.one))
+  site.update(unityBuild(commit.two))
+  site.publish()
+  site.update(unityBuild(commit.three))
+  assert.equal(site.update(unityBuild(commit.two)).code, 0)
+  assert.deepEqual(site.files(), filesOf('Sample', 'sample-game-22222222'))
+})
+
+test('the next update keeps the build that is live and drops the older one', (t) => {
+  const site = publishedSite(t, unityBuild(commit.one))
+  site.update(unityBuild(commit.two))
+  site.publish()
+  site.update(unityBuild(commit.three))
+  assert.deepEqual(site.files(), filesOf('sample-game-22222222', 'sample-game-33333333'))
+})
+
+test('an update that never went out is dropped, and the live build stays', (t) => {
+  const site = publishedSite(t, unityBuild(commit.one))
+  site.update(unityBuild(commit.two))
+  site.update(unityBuild(commit.three))
+  assert.deepEqual(site.files(), filesOf('Sample', 'sample-game-33333333'))
+})
+
+test('the first build of a game stands alone', (t) => {
+  const site = publishedSite(t)
+  site.update(unityBuild(commit.one))
+  site.update(unityBuild(commit.two))
+  assert.deepEqual(site.files(), filesOf('sample-game-22222222'))
+})
+
+test('a site outside git keeps the build that its page names', () => {
+  const live = under('sample-game', unityBuild(commit.one))
+  const { code, out, left } = add('sample-game', { build: unityBuild(commit.two), site: { ...live, 'sample-game/Build/older.loader.js': 'older' } })
+  assert.equal(code, 0, out)
+  assert.deepEqual(Object.keys(left).filter((file) => file.includes('/Build/')).map((file) => file.split('/').at(-1)).sort(), filesOf('Sample', 'sample-game-22222222'))
+})
+
+const { 'unity-build.provenance.json': _, ...noProvenance } = unityBuild(commit.two)
+const { 'Build/Sample.data.unityweb': __, ...noData } = unityBuild(commit.two)
+for (const [name, build, says] of [
+  ['other content under the name of a live build', unityBuild(commit.one, { mark: 'a second build' }), /already live/],
+  ['a build that names no commit', noProvenance, /names no commit/],
+  ['a build without a file that its page names', noData, /Build\/Sample\.data\.unityweb is on the page/],
+  ['a build with a file that its page does not name', { ...unityBuild(commit.two), 'Build/old.wasm.unityweb': 'old' }, /Build\/old\.wasm\.unityweb is in the build/],
+  ['a build whose page puts the file names together in code', { ...unityBuild(commit.two), 'index.html': builtPage }, /does not name the loader/],
+]) test(`${name} is refused, and the live game stays`, (t) => {
+  const site = publishedSite(t)
+  site.update(unityBuild(commit.one))
+  site.publish()
+  const page = site.read('index.html')
+  const { code, out } = site.update(build)
+  assert.equal(code, 1, out)
+  assert.match(out, says)
+  assert.equal(site.read('index.html'), page)
+  assert.deepEqual(site.files(), filesOf('sample-game-11111111'))
+  assert.equal(site.read('Build/sample-game-11111111.data.unityweb'), `data.unityweb of ${commit.one}`)
+})
+
+test('a name that differs from a live file only by letter case is refused', (t) => {
+  const site = publishedSite(t, unityBuild(commit.one, { stem: 'Sample-Game-11111111' }))
+  assert.equal(site.update(unityBuild(commit.one)).code, 1)
+  assert.deepEqual(site.files(), filesOf('Sample-Game-11111111'))
+})
