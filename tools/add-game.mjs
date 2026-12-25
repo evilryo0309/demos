@@ -3,10 +3,12 @@
  *
  *   node tools/add-game.mjs <build folder> <repo name>
  *   node tools/add-game.mjs <build folder> <app name> --app
+ *   node tools/add-game.mjs <build folder> <repo name> --unlisted
  *   node tools/add-game.mjs --refresh
  *
  * The demo goes to site/<repo name>/ and replaces what was there. Its name and words come from its card on the front page,
  * so that card comes first. --app is for an app whose source is not public: its bar has no link to a source.
+ * --unlisted is for a game that only people with its address should find: it has no card and no bar, and its pages say noindex.
  * The files of a game are named after the commit of its build. The one build that is live on origin/main stays beside them,
  * for a player whose browser still holds the old page.
  * --refresh does only the bar and the tags, on every page that is there.
@@ -17,17 +19,18 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { buildName, isGame, misfits, namedOn, renamed } from './game-files.mjs'
-import { demosOn, dressed, isAppPage } from './page.mjs'
+import { demosOn, dressed, isAppPage, unlisted } from './page.mjs'
 
 const ownSite = join(dirname(fileURLToPath(import.meta.url)), '../site')
 const demosIn = (site) => demosOn(readFileSync(join(site, 'index.html'), 'utf8'))
 
 function options(args) {
   try {
-    const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { app: { type: 'boolean' }, refresh: { type: 'boolean' } } })
+    const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { app: { type: 'boolean' }, unlisted: { type: 'boolean' }, refresh: { type: 'boolean' } } })
     if (values.refresh) return { refresh: true, site: positionals[0] ?? ownSite }
+    if (values.app && values.unlisted) return undefined
     const [build, name, site = ownSite] = positionals
-    return build && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name ?? '') ? { build, name, site, app: values.app } : undefined
+    return build && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name ?? '') ? { build, name, site, app: values.app, isUnlisted: values.unlisted } : undefined
   } catch {
     return undefined
   }
@@ -97,9 +100,13 @@ function gameUpdate(name, built, live) {
   return { files }
 }
 
-function add({ build, name, site, app }) {
+function add({ build, name, site, app, isUnlisted }) {
   const demo = demosIn(site).get(name)
-  if (!demo) {
+  if (isUnlisted && demo) {
+    console.log(`${name} has a card in ${join(site, 'index.html')}, so it is listed. Take the card away first.`)
+    return 1
+  }
+  if (!isUnlisted && !demo) {
     console.log(`${name} is not in ${join(site, 'index.html')}. Give it a card there first.`)
     return 1
   }
@@ -109,14 +116,20 @@ function add({ build, name, site, app }) {
     console.log(`${name} stays as it is: ${problem}`)
     return 1
   }
-  const page = dressed(textOf(files, 'index.html'), demo, app)
-  if (!page) {
-    console.log(`No place for the bar in ${join(build, 'index.html')}`)
-    return 1
+  const [change, pages, part] = isUnlisted
+    ? [unlisted, [...files.keys()].filter((file) => file.endsWith('.html')), 'noindex']
+    : [(page) => dressed(page, demo, app), ['index.html'], 'the bar']
+  for (const file of pages) {
+    const page = change(textOf(files, file))
+    if (!page) {
+      console.log(`No place for ${part} in ${join(build, file)}`)
+      return 1
+    }
+    files.set(file, page)
   }
   const folder = join(site, name)
   rmSync(folder, { recursive: true, force: true })
-  for (const [file, content] of files.set('index.html', page)) {
+  for (const [file, content] of files) {
     mkdirSync(dirname(join(folder, file)), { recursive: true })
     writeFileSync(join(folder, file), content)
   }
@@ -127,7 +140,7 @@ function add({ build, name, site, app }) {
 function main(args) {
   const asked = options(args)
   if (!asked) {
-    console.log('usage: node tools/add-game.mjs <build folder> <repo name> [--app]\n       node tools/add-game.mjs --refresh')
+    console.log('usage: node tools/add-game.mjs <build folder> <repo name> [--app | --unlisted]\n       node tools/add-game.mjs --refresh')
     return 2
   }
   return asked.refresh ? refresh(asked.site) : add(asked)
