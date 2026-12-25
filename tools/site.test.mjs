@@ -4,11 +4,11 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { demosOn, dressed, isAppPage } from './page.mjs'
+import { demosOn, dressed, isAppPage, isUnlisted } from './page.mjs'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '../site')
 const read = (file) => readFileSync(join(site, file), 'utf8')
-const games = readdirSync(site).filter((name) => existsSync(join(site, name, 'index.html')))
+const games = readdirSync(site).filter((name) => existsSync(join(site, name, 'index.html')) && !isUnlisted(read(`${name}/index.html`)))
 
 test('the front page links to every game, and to nothing that is not there', () => {
   const linked = [...read('index.html').matchAll(/href="\.\/([a-z0-9-]+)\/"/g)].map(([, name]) => name)

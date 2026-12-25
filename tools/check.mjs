@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { buildName, isGame, misfits, namedOn } from './game-files.mjs'
+import { isUnlisted } from './page.mjs'
 
 const ownHost = 'evilryo0309.github.io'
 /** Named in code as a namespace, an error page or a link to follow. Loading from one is still refused. */
@@ -153,6 +154,30 @@ function gameProblems(folder, game, names, isOnSite) {
   return isNamed ? problems : [...problems, `the page does not name files of ${name ?? 'a commit in unity-build.provenance.json'}. Put the build in with tools/add-game.mjs`]
 }
 
+/** Finds the folder of a game as part of an address, or as a whole string in code. */
+const addressOf = (game) => new RegExp(`[/"'\`=]${game}(?![\\w-])`)
+
+/** Every game is linked from the front page, or it is unlisted: all its pages say noindex, and no other file names it. */
+function* listingProblems(texts) {
+  const frontPage = texts.get('index.html')
+  if (frontPage === undefined) return
+  for (const game of [...texts.keys()].flatMap((name) => /^([^/]+)\/index\.html$/.exec(name)?.[1] ?? [])) {
+    const find = addressOf(game)
+    if (!isUnlisted(texts.get(`${game}/index.html`))) {
+      if (!find.test(frontPage)) yield { name: `${game}/index.html`, line: 1, hint: 'is not on the front page and does not say noindex' }
+      continue
+    }
+    for (const [name, text] of texts) {
+      if (name.startsWith(`${game}/`)) {
+        if (name.endsWith('.html') && !isUnlisted(text)) yield { name, line: 1, hint: `does not say noindex, and ${game} is unlisted` }
+        continue
+      }
+      const at = text.search(find)
+      if (at >= 0) yield { name, line: lineOf(text, at), hint: `names ${game}, which is unlisted` }
+    }
+  }
+}
+
 function main([folder = join(dirname(fileURLToPath(import.meta.url)), '../site'), demo]) {
   const served = demo ? `/demos/${demo}/` : '/demos/'
   const names = readdirSync(folder, { recursive: true, encoding: 'utf8' })
@@ -169,8 +194,10 @@ function main([folder = join(dirname(fileURLToPath(import.meta.url)), '../site')
     return files.has(path) || files.has(`${path}${path === '' || path.endsWith('/') ? '' : '/'}index.html`)
   }
   let count = 0
+  const texts = new Map()
   for (const name of names) {
     const inside = read(folder, name)
+    texts.set(name, inside.text)
     for (const { rule, line, hint } of findings(inside.name, inside.text, isServed)) {
       count++
       console.log(`${rule} ${name}:${line} ${hint}`)
@@ -180,6 +207,12 @@ function main([folder = join(dirname(fileURLToPath(import.meta.url)), '../site')
     for (const problem of gameProblems(folder, page.slice(0, -'index.html'.length), names, !demo)) {
       count++
       console.log(`game-files ${page}:1 ${problem}`)
+    }
+  }
+  if (!demo) {
+    for (const { name, line, hint } of listingProblems(texts)) {
+      count++
+      console.log(`unlisted ${name}:${line} ${hint}`)
     }
   }
   console.log(count ? `Do not publish: ${count} found in ${names.length} files, served at ${served}` : `Safe to publish: ${names.length} files, served at ${served}`)

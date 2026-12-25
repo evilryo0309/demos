@@ -27,6 +27,7 @@ Each Unity build is about 5 MB. `unity-build.provenance.json` in a game's folder
 1. For a new game, add its card to `site/index.html` and its two pictures to `site/pictures/`. The game's name, words and share preview come from that card. When its page on the portfolio has another name than its folder, say so with `data-work`.
 2. Build the game in its own repo.
 3. Run `git fetch`, then `node tools/add-game.mjs <build folder> <repo name>`. It replaces `site/<repo name>/`, names a game's new `Build` files after the commit they were built from, and keeps the one build that is live on `origin/main`. A browser may hold the old page for 10 minutes, and that page still asks for the old files, so let 10 minutes pass between two updates of a game. The tool also puts a bar above the game with links to the portfolio, the other demos, the game's page on the portfolio and its source, and adds the tags a shared link shows. For an app whose source is not public, add `--app`. The bar then has no link to a source, and the table above says "Not public".
+   For a game that only people with its address should find, skip step 1 and step 4 and add `--unlisted`. The game then has no card, no bar and no row in the table above, and its pages carry `noindex`. To list it later, do step 1, add its row, and put the build in again without `--unlisted`.
 4. For a new game, run `node tools/share.mjs <repo name>`. It draws the picture a shared link shows, and it needs Chrome.
 5. Run the tests and the check, play the game in a browser under `/demos/<repo name>/`, and open a pull request.
 
@@ -59,6 +60,7 @@ The check refuses to publish when it finds one of these, and prints the file and
 | `absolute-link` | A link that starts with `/` and has no file behind it under `/demos/` |
 | `other-host` | A script, font, picture, form, frame or request that goes to another host |
 | `game-files` | A game whose page does not name four files of one build that are there, in the same letter case, and named after the commit in `unity-build.provenance.json` |
+| `unlisted` | A game that the front page does not link to and whose pages do not all say `noindex`, or a file that names an unlisted game |
 
 Links a visitor may click, such as one to GitHub, are fine. So are two things Unity writes into every build: the folder its own installer uses, and names such as `/dev/stdout`.
 

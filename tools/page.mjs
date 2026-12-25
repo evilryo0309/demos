@@ -47,6 +47,14 @@ const undressed = (page) => page
   .replace(/<link rel="stylesheet" href="\.\.\/app\.css">[\s\S]*?(?=<\/head>)/, '')
   .replace(/<nav class="demo-bar">[\s\S]*?<\/nav>/, '')
 
+const noindex = '<meta name="robots" content="noindex">'
+
+/** A game is unlisted when its page asks search engines to leave it out. Nothing else on the site may name it. */
+export const isUnlisted = (page) => page.includes(noindex)
+
+/** The page of an unlisted game: as it was built, with no bar, or undefined when it has no head. */
+export const unlisted = (page) => (page.includes('</head>') ? page.replace('</head>', `  ${noindex}\n</head>`) : undefined)
+
 export const isAppPage = (page) => page.includes('<nav class="demo-bar">')
 
 /** The page with this host's parts on it, or undefined when it has no place for them. */

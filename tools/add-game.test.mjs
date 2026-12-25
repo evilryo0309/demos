@@ -303,3 +303,25 @@ test('a name that differs from a live file only by letter case is refused', (t) 
   assert.equal(site.update(unityBuild(commit.one)).code, 1)
   assert.deepEqual(site.files(), filesOf('Sample-Game-11111111'))
 })
+
+test('an unlisted game needs no card, and changes only by a noindex on each of its pages', () => {
+  const notices = builtPage.replace('Game', 'Notices')
+  const { code, out, left } = add('new-game', { build: { 'index.html': builtPage, 'notices.html': notices, 'assets/a.js': 'let a' }, flags: ['--unlisted'] })
+  assert.equal(code, 0, out)
+  const noindex = '  <meta name="robots" content="noindex">\n</head>'
+  assert.equal(left['new-game/index.html'], builtPage.replace('</head>', noindex))
+  assert.equal(left['new-game/notices.html'], notices.replace('</head>', noindex))
+  assert.equal(left['new-game/assets/a.js'], 'let a')
+  assert.equal(left['index.html'], frontPage)
+})
+
+for (const [name, given, code] of [
+  ['a game with a card', ['sample-game', { flags: ['--unlisted'] }], 1],
+  ['a page with no head', ['new-game', { build: { 'index.html': '<canvas></canvas>' }, flags: ['--unlisted'] }], 1],
+  ['an app, which has a bar,', ['new-game', { flags: ['--unlisted', '--app'] }], 2],
+]) test(`${name} is refused as unlisted, and the old game stays`, () => {
+  const [game, options] = given
+  const done = add(game, { ...options, site: { [`${game}/index.html`]: 'old' } })
+  assert.equal(done.code, code, done.out)
+  assert.equal(done.page, 'old')
+})

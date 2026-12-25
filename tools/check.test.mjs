@@ -241,3 +241,31 @@ for (const [name, files] of Object.entries({
 test('refuses a build whose page mixes two builds before it is copied', () => {
   refuses('game-files', { 'index.html': gamePage('Game', { data: 'Old' }), ...buildOf('Game'), ...buildOf('Old') })
 })
+
+const linkTo = (address) => `<!doctype html><a href="${address}">Play</a>`
+const hidden = '<!doctype html><head><meta name="robots" content="noindex"></head>'
+const withHidden = { 'index.html': linkTo('./shown-game/'), 'shown-game/index.html': '<!doctype html>', 'new-game/index.html': hidden, 'new-game/notices.html': hidden }
+
+test('an unlisted game passes when nothing links to it and its pages say noindex', () => {
+  const { code, out } = check(withHidden, [])
+  assert.equal(code, 0, out)
+})
+
+for (const [name, files, where] of [
+  ['is linked from the front page', { 'index.html': `${linkTo('./shown-game/')}\n${linkTo('./new-game/')}` }, 'index.html:2'],
+  ['is linked with no quotes', { 'index.html': `${linkTo('./shown-game/')}<a href=new-game/>x</a>` }, 'index.html:1'],
+  ['is linked from another game', { 'shown-game/index.html': linkTo('../new-game/?lang=en') }, 'shown-game/index.html:1'],
+  ['is named by a script', { 'lang.js': 'const newest = "new-game"' }, 'lang.js:1'],
+  ['is in a sitemap', { 'sitemap.xml': '<urlset>\n<loc>https://evilryo0309.github.io/demos/new-game/</loc></urlset>' }, 'sitemap.xml:2'],
+  ['loses its noindex', { 'new-game/index.html': '<!doctype html>' }, 'new-game/index.html:1'],
+  ['has a second page without noindex', { 'new-game/notices.html': '<!doctype html>' }, 'new-game/notices.html:1'],
+]) test(`refuses an unlisted game that ${name}`, () => {
+  const { code, out } = check({ ...withHidden, ...files }, [])
+  assert.equal(code, 1, out)
+  assert.match(out, new RegExp(`^unlisted ${where.replaceAll('.', '\\.')} `, 'm'))
+})
+
+test('a longer name that holds the name of an unlisted game is no link to it', () => {
+  const { code, out } = check({ ...withHidden, 'index.html': linkTo('./shown-game/') + linkTo('./new-game-two/'), 'new-game-two/index.html': '<!doctype html>' }, [])
+  assert.equal(code, 0, out)
+})
