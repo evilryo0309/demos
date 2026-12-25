@@ -91,7 +91,7 @@ test('a clone on Windows gets every page as it is published, with no line end ch
 })
 
 // The three first games share one page on the portfolio.
-for (const [name, work] of [['laser-defender', 'laser-defender'], ['number-wizard', 'first-steps-in-unity'], ['number-wizard-ui', 'first-steps-in-unity'], ['text101', 'first-steps-in-unity'], ['ledgerly', 'ledgerly']]) {
+for (const [name, work] of [['laser-defender', 'laser-defender'], ['number-wizard', 'first-steps-in-unity'], ['number-wizard-ui', 'first-steps-in-unity'], ['text101', 'first-steps-in-unity'], ['ledgerly', 'ledgerly'], ['one-screw', 'one-screw']]) {
   test(`${name} links to /work/${work}/ on the portfolio`, () => assert.ok(read(`${name}/index.html`).includes(`href="https://evilryo0309.github.io/work/${work}/"`)))
 }
 
