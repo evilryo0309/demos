@@ -146,6 +146,11 @@ test('--refresh brings a page with the first kind of bar up to date', () => {
   assert.equal(refresh({ 'index.html': frontPage, 'sample-game/index.html': old }).left['sample-game/index.html'], add('sample-game').page)
 })
 
+test('--refresh changes nothing on a page whose build indents its head', () => {
+  const { page } = add('sample-game', { build: { 'index.html': builtPage.replace('</head>', '  </head>').replace('<body>', '  <body>') } })
+  assert.equal(refresh({ 'index.html': frontPage, 'sample-game/index.html': page }).left['sample-game/index.html'], page)
+})
+
 test('an unknown option is refused', () => assert.equal(add('sample-app', { flags: ['--ap'] }).code, 2))
 
 test('every other file of the build is copied as it is', () => {

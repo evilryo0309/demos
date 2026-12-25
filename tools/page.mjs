@@ -69,5 +69,5 @@ export function dressed(built, demo, isApp) {
   }
   const head = [styles('game.css'), '<script src="../lang.js"></script>', ...tags].map((line) => `  ${line}\n`).join('')
   const bar = `\n  <nav class="bar">\n${links(demo, isApp).map((link) => `    ${link}\n`).join('')}  </nav>`
-  return page.replace(/<title>[^<]*/, () => `<title>${demo.title} | Ian Ho`).replace(place, (found) => head + found + bar)
+  return page.replace(/<title>[^<]*/, () => `<title>${demo.title} | Ian Ho`).replace(/ *<\/head>\s*<body>/, (found) => head + found.trimStart() + bar)
 }
