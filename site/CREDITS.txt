@@ -40,6 +40,12 @@ The loader and the engine code in each Build folder are made with Unity and
 belong to Unity Technologies.
 
 
+One Screw
+
+One Screw is built with three.js, copyright (c) three.js authors, under the MIT
+License. Its notices are in one-screw/notices.html.
+
+
 The apps
 
 The apps are built with React, copyright (c) Meta Platforms, Inc. and

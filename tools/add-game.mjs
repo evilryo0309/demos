@@ -9,8 +9,8 @@
  * The demo goes to site/<repo name>/ and replaces what was there. Its name and words come from its card on the front page,
  * so that card comes first. --app is for an app whose source is not public: its bar has no link to a source.
  * --unlisted is for a game that only people with its address should find: it has no card and no bar, and its pages say noindex.
- * The files of a game are named after the commit of its build. The one build that is live on origin/main stays beside them,
- * for a player whose browser still holds the old page.
+ * The files of a Unity game are named after the commit of its build. Any other build has names with a hash in assets/.
+ * The one build that is live on origin/main stays beside the new one, for a player whose browser still holds the old page.
  * --refresh does only the bar and the tags, on every page that is there.
  */
 import { spawnSync } from 'node:child_process'
@@ -100,6 +100,27 @@ function gameUpdate(name, built, live) {
   return { files }
 }
 
+/** The assets that a page can ask for: those it names, those that the named ones name, and so on. */
+function assetsFrom(files) {
+  const found = new Set(['index.html'])
+  for (const file of found) {
+    const text = textOf(files, file)
+    for (const name of files.keys()) if (name.startsWith('assets/') && text.includes(name.slice(name.lastIndexOf('/') + 1))) found.add(name)
+  }
+  found.delete('index.html')
+  return [...found]
+}
+
+/** The same for a build whose tool puts a hash of each file's content in its name, such as Vite. */
+function assetUpdate(built, live) {
+  const changed = [...built.keys()].find((file) => file.startsWith('assets/') && live.has(file) && !built.get(file).equals(live.get(file)))
+  if (changed) return { problem: `${changed} is already live with other content. Its name must change with its content` }
+  const liveNow = assetsFrom(live)
+  const isLiveNow = liveNow.every((file) => built.has(file))
+  const kept = isLiveNow ? [...live.keys()].filter((file) => file.startsWith('assets/')) : liveNow
+  return { files: new Map([...kept.map((file) => [file, live.get(file)]), ...built]) }
+}
+
 function add({ build, name, site, app, isUnlisted }) {
   const demo = demosIn(site).get(name)
   if (isUnlisted && demo) {
@@ -111,7 +132,8 @@ function add({ build, name, site, app, isUnlisted }) {
     return 1
   }
   const built = filesIn(build)
-  const { files, problem } = isGame(textOf(built, 'index.html'), buildFiles(built)) ? gameUpdate(name, built, liveGame(site, name)) : { files: built }
+  const live = liveGame(site, name)
+  const { files, problem } = isGame(textOf(built, 'index.html'), buildFiles(built)) ? gameUpdate(name, built, live) : assetUpdate(built, live)
   if (problem) {
     console.log(`${name} stays as it is: ${problem}`)
     return 1

@@ -7,6 +7,7 @@ This repo holds built files with made-up data. No real person's data is in them.
 | Play | Source |
 |---|---|
 | [Ledgerly](https://evilryo0309.github.io/demos/ledgerly/) | Not public |
+| [One Screw 一根螺絲](https://evilryo0309.github.io/demos/one-screw/) | [one-screw](https://github.com/evilryo0309/one-screw) |
 | [Laser Defender](https://evilryo0309.github.io/demos/laser-defender/) | [laser-defender](https://github.com/evilryo0309/laser-defender) |
 | [kinder-track](https://evilryo0309.github.io/demos/kinder-track/) | Not public |
 | [Block Breaker](https://evilryo0309.github.io/demos/block-breaker/) | [block-breaker](https://github.com/evilryo0309/block-breaker) |
@@ -18,7 +19,7 @@ This repo holds built files with made-up data. No real person's data is in them.
 | [Number Wizard UI](https://evilryo0309.github.io/demos/number-wizard-ui/) | [number-wizard-ui](https://github.com/evilryo0309/number-wizard-ui) |
 | [Text101](https://evilryo0309.github.io/demos/text101/) | [text101](https://github.com/evilryo0309/text101) |
 
-Each Unity build is about 5 MB. `unity-build.provenance.json` in a game's folder names the commit it was built from.
+Each Unity build is about 5 MB. `unity-build.provenance.json` in a game's folder names the commit it was built from. One Screw is a build of [`87031a8`](https://github.com/evilryo0309/one-screw/commit/87031a8ccbe6dfe7719518ba23c9583648a7dc10).
 
 `site/` is exactly what gets published. `tools/check.mjs` decides whether it may be.
 
@@ -26,7 +27,7 @@ Each Unity build is about 5 MB. `unity-build.provenance.json` in a game's folder
 
 1. For a new game, add its card to `site/index.html` and its two pictures to `site/pictures/`. The game's name, words and share preview come from that card. When its page on the portfolio has another name than its folder, say so with `data-work`.
 2. Build the game in its own repo.
-3. Run `git fetch`, then `node tools/add-game.mjs <build folder> <repo name>`. It replaces `site/<repo name>/`, names a game's new `Build` files after the commit they were built from, and keeps the one build that is live on `origin/main`. A browser may hold the old page for 10 minutes, and that page still asks for the old files, so let 10 minutes pass between two updates of a game. The tool also puts a bar above the game with links to the portfolio, the other demos, the game's page on the portfolio and its source, and adds the tags a shared link shows. For an app whose source is not public, add `--app`. The bar then has no link to a source, and the table above says "Not public".
+3. Run `git fetch`, then `node tools/add-game.mjs <build folder> <repo name>`. It replaces `site/<repo name>/`, names a Unity game's new `Build` files after the commit they were built from, and keeps the one build that is live on `origin/main`. For another build it keeps the live files in `assets/`, whose names must hold a hash of their content, as Vite makes them. A browser may hold the old page for 10 minutes, and that page still asks for the old files, so let 10 minutes pass between two updates of a game. The tool also puts a bar above the game with links to the portfolio, the other demos, the game's page on the portfolio and its source, and adds the tags a shared link shows. For an app whose source is not public, add `--app`. The bar then has no link to a source, and the table above says "Not public".
    For a game that only people with its address should find, skip step 1 and step 4 and add `--unlisted`. The game then has no card, no bar and no row in the table above, and its pages carry `noindex`. To list it later, do step 1, add its row, and put the build in again without `--unlisted`.
 4. For a new game, run `node tools/share.mjs <repo name>`. It draws the picture a shared link shows, and it needs Chrome.
 5. Run the tests and the check, play the game in a browser under `/demos/<repo name>/`, and open a pull request.

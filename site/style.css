@@ -3,6 +3,8 @@
 /* The characters of the 404 page's heading that serif-tc.woff2 lacks. */
 @font-face { font-family: 'Ming TC'; src: url(./fonts/serif-tc-404.woff2) format('woff2'); font-weight: 900; font-display: swap; unicode-range: U+4E00, U+4E0D, U+5230, U+627E, U+9019, U+9801; }
 @font-face { font-family: 'Sans TC'; src: url(./fonts/sans-tc.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+/* The characters of the One Screw card that the other two lack. */
+@font-face { font-family: 'Sans TC'; src: url(./fonts/sans-tc-one-screw.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+300A, U+300B, U+4EF6, U+523B, U+53BB, U+552F, U+5834, U+5916, U+591C, U+5C0D, U+610F, U+6839, U+689D, U+767C, U+767D, U+7D19, U+89E3, U+8B0E, U+8B93, U+9396, U+93AE, U+96F6; }
 /* The characters of the ScrewMan card that sans-tc.woff2 lacks. */
 @font-face { font-family: 'Sans TC'; src: url(./fonts/sans-tc-screwman.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+4EFD, U+5168, U+5247, U+5403, U+540A, U+5411, U+5B50, U+5F80, U+5F8C, U+6728, U+6A6B, U+6D77, U+6ED1, U+7167, U+7248, U+725B, U+76DC, U+7D72, U+820A, U+82B1, U+8449, U+8778, U+87BA, U+898F, U+8DD1, U+90E8, U+9177, U+98DF; }
 

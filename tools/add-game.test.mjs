@@ -146,6 +146,11 @@ test('--refresh brings a page with the first kind of bar up to date', () => {
   assert.equal(refresh({ 'index.html': frontPage, 'sample-game/index.html': old }).left['sample-game/index.html'], add('sample-game').page)
 })
 
+test('--refresh changes nothing on a page whose build indents its head', () => {
+  const { page } = add('sample-game', { build: { 'index.html': builtPage.replace('</head>', '  </head>').replace('<body>', '  <body>') } })
+  assert.equal(refresh({ 'index.html': frontPage, 'sample-game/index.html': page }).left['sample-game/index.html'], page)
+})
+
 test('an unknown option is refused', () => assert.equal(add('sample-app', { flags: ['--ap'] }).code, 2))
 
 test('every other file of the build is copied as it is', () => {
@@ -211,7 +216,7 @@ function publishedSite(t, game = {}) {
       const done = spawnSync(process.execPath, [script, join(root, 'build'), 'sample-game', join(root, 'site')], { encoding: 'utf8', windowsHide: true })
       return { code: done.status, out: done.stdout + done.stderr }
     },
-    files: () => readdirSync(join(root, 'site/sample-game/Build')).sort(),
+    files: (folder = 'Build') => readdirSync(join(root, 'site/sample-game', folder)).map((file) => (folder === 'Build' ? file : `${folder}/${file}`)).sort(),
     named: () => [...read('index.html').matchAll(/Build\/([^"']+)/g)].map(([, file]) => file),
   }
 }
@@ -302,6 +307,49 @@ test('a name that differs from a live file only by letter case is refused', (t) 
   const site = publishedSite(t, unityBuild(commit.one, { stem: 'Sample-Game-11111111' }))
   assert.equal(site.update(unityBuild(commit.one)).code, 1)
   assert.deepEqual(site.files(), filesOf('Sample-Game-11111111'))
+})
+
+/** A web build as Vite leaves it: each file under assets/ has a hash of its content in its name, and code names other files. */
+const viteBuild = (hash) => ({
+  'index.html': builtPage.replace('</canvas>', `</canvas><script type="module" src="./assets/index-${hash}.js"></script>`),
+  [`assets/index-${hash}.js`]: `import('./look-${hash}.js')`,
+  [`assets/look-${hash}.js`]: `new URL('town-${hash}.glb', import.meta.url)`,
+  [`assets/town-${hash}.glb`]: `town of ${hash}`,
+  'assets/shared-same.webp': 'shared',
+})
+const assetsOf = (...hashes) => ['assets/shared-same.webp', ...hashes.flatMap((hash) => [`assets/index-${hash}.js`, `assets/look-${hash}.js`, `assets/town-${hash}.glb`])].sort()
+
+test('an update of a game not made with Unity keeps every file that the live page can still ask for', (t) => {
+  const site = publishedSite(t, viteBuild('one'))
+  const { code, out } = site.update(viteBuild('two'))
+  assert.equal(code, 0, out)
+  assert.match(site.read('index.html'), /assets\/index-two\.js/)
+  assert.deepEqual(site.files('assets'), assetsOf('one', 'two'))
+  assert.equal(site.read('assets/town-one.glb'), 'town of one')
+})
+
+test('the next update of such a game drops the build before the live one', (t) => {
+  const site = publishedSite(t, viteBuild('one'))
+  site.update(viteBuild('two'))
+  site.publish()
+  site.update(viteBuild('three'))
+  assert.deepEqual(site.files('assets'), assetsOf('two', 'three'))
+})
+
+test('the live build of such a game put in again keeps the build before it', (t) => {
+  const site = publishedSite(t, viteBuild('one'))
+  site.update(viteBuild('two'))
+  site.publish()
+  site.update(viteBuild('two'))
+  assert.deepEqual(site.files('assets'), assetsOf('one', 'two'))
+})
+
+test('such a game with other content under the name of a live file is refused, and the live game stays', (t) => {
+  const site = publishedSite(t, viteBuild('one'))
+  const { code, out } = site.update({ ...viteBuild('two'), 'assets/shared-same.webp': 'changed' })
+  assert.equal(code, 1, out)
+  assert.match(out, /assets\/shared-same\.webp is already live/)
+  assert.deepEqual(site.files('assets'), assetsOf('one'))
 })
 
 test('an unlisted game needs no card, and changes only by a noindex on each of its pages', () => {

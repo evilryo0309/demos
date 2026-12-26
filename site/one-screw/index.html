@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" />
     <meta name="description" content="Turn time back and stop one part. Everyone must arrive." />
-    <title>One Screw 一根螺絲</title>
+    <title>One Screw | Ian Ho</title>
     <link rel="icon" href="data:," />
     <script>
       // vite.config.ts puts src/<look>/first.json of every look here, the one for a new visitor first.
-      const looks = {"white-paper":{"place":1,"colour":"#f6eee0","ink":"dark","early":["./assets/town-aahj0FRz.glb"]},"night-lanterns":{"place":2,"colour":"#0b1836","ink":"light","early":["./assets/town-B0g_CES0.glb"]},"tin":{"colour":"#cfc4b2","ink":"dark","early":["./assets/town-usNMyyQP.glb"]}};
+      const looks = {"white-paper":{"place":1,"colour":"#f6eee0","ink":"dark","early":["./assets/town-aahj0FRz.glb"]},"night-lanterns":{"place":2,"colour":"#0b1836","ink":"light","early":["./assets/town-B0g_CES0.glb"]}};
       const address = new URLSearchParams(location.search);
       const kept = (() => {
         try {
@@ -37,30 +37,63 @@
             href,
           }),
         );
-      // When the game's own code does not arrive, nothing else is there to say so. The words are those of words.ts.
+      // When the page's own code or its stylesheet does not arrive, nothing else is there to say so. The words are those
+      // of words.ts, and the few rules below stand in for page.css.
       const words = {"lost":{"zh":"小鎮沒有送到","en":"The town did not arrive"},"again":{"zh":"再試一次","en":"Try again"}};
+      const bare = `
+        body { margin: 0; color: ${ink === 'light' ? '#fffaf0' : '#1f2743'}; font: 700 18px/1.5 system-ui, sans-serif; text-align: center; }
+        canvas, #dial, #parts, #accidents, #notices ~ *, #loading { display: none; }
+        header { padding: 12px; font-size: 12px; text-align: left; }
+        header a { color: inherit; }
+        #line { margin: 30vh 16px 16px; }
+        #again { min-height: 44px; padding: 0 20px; border: 0; border-radius: 99px; background: #1d4fd0; color: #fffaf0; font: inherit; }`;
+      const sayLost = () => {
+        const asked = [address.get('lang'), kept.language, navigator.language].find((tag) =>
+          /^(zh|en)\b/i.test(tag),
+        );
+        const language = /^zh/i.test(asked) ? 'zh' : 'en';
+        document.documentElement.lang = language === 'zh' ? 'zh-Hant' : 'en';
+        document.getElementById('line').textContent = words.lost[language];
+        document.getElementById('again').textContent = words.again[language];
+      };
       addEventListener(
         'error',
         ({ target }) => {
-          if (target.tagName !== 'SCRIPT' || target.type !== 'module') return;
-          const asked = [address.get('lang'), kept.language, navigator.language].find((tag) =>
-            /^(zh|en)\b/i.test(tag),
-          );
-          const language = /^zh/i.test(asked) ? 'zh' : 'en';
-          document.documentElement.lang = language === 'zh' ? 'zh-Hant' : 'en';
+          const noStyle = target.tagName === 'LINK' && target.rel === 'stylesheet';
+          if (!noStyle && (target.tagName !== 'SCRIPT' || target.type !== 'module')) return;
+          // main.ts does not start on a page that says this.
           document.documentElement.dataset.line = 'lost';
-          document.getElementById('line').textContent = words.lost[language];
-          document.getElementById('again').textContent = words.again[language];
+          if (noStyle)
+            document.head.append(Object.assign(document.createElement('style'), { textContent: bare }));
+          if (document.readyState === 'loading') addEventListener('DOMContentLoaded', sayLost);
+          else sayLost();
         },
         true,
       );
     </script>
-    <script type="module" crossorigin src="./assets/index-CGN4IEJs.js"></script>
+    <script type="module" crossorigin src="./assets/index-Ba9Tmrrn.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/moment-rlj870oy.js">
     <link rel="stylesheet" crossorigin href="./assets/index-BHlELGzu.css">
-    <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="../game.css">
+  <script src="../lang.js"></script>
+  <link rel="canonical" href="https://evilryo0309.github.io/demos/one-screw/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ian Ho">
+  <meta property="og:title" content="One Screw | Ian Ho">
+  <meta property="og:description" content="《一根螺絲》，解謎遊戲。發條小鎮跑到最後會出事。把時間轉回去，在對的一刻用唯一的螺絲鎖住一個零件，讓大家都到。一共三場意外，畫面有白紙和夜燈兩種。 A puzzle about one screw. A wind-up town runs and ends in an accident. Turn time back and stop one part at the right moment, so that everyone arrives. It has three accidents and two looks, white paper and night lanterns.">
+  <meta property="og:url" content="https://evilryo0309.github.io/demos/one-screw/">
+  <meta property="og:image" content="https://evilryo0309.github.io/demos/share/one-screw.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
   <body>
+  <nav class="bar">
+    <a href="https://evilryo0309.github.io/">&larr; Ian Ho</a>
+    <a href="../"><span class="t" lang="zh-Hant">所有試玩</span><span class="t" lang="en">All demos</span></a>
+    <a href="https://evilryo0309.github.io/work/one-screw/"><span class="t" lang="zh-Hant">作品介紹</span><span class="t" lang="en">About</span></a>
+    <a href="https://github.com/evilryo0309/one-screw"><span class="t" lang="zh-Hant">原始碼</span><span class="t" lang="en">Source</span></a>
+  </nav>
     <canvas aria-hidden="true"></canvas>
     <div id="dial" role="slider" tabindex="0" aria-valuemin="0" aria-valuenow="0" aria-valuemax="20"></div>
     <div id="parts"></div>
