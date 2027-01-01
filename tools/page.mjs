@@ -2,24 +2,28 @@
 const portfolio = 'https://evilryo0309.github.io/'
 const demos = `${portfolio}demos/`
 
-const card = /<a class="work" href="\.\/([a-z0-9-]+)\/"(?: data-work="([a-z0-9-]+)")?>([\s\S]*?)<\/a>/g
+const card = /<a class="work" href="\.\/([a-z0-9-]+)\/"(?: data-work="([a-z0-9-]*)")?(?: data-licence="([\w.-]+)")?>([\s\S]*?)<\/a>/g
 const words = /<strong>([^<]+)<\/strong>\s*<span class="say"><span class="t" lang="zh-Hant">([^<]+)<\/span><span class="t" lang="en">([^<]+)<\/span>/
 
-/** The demos the front page shows, by folder name. `work` is the page of the demo on the portfolio. */
+/**
+ * The demos the front page shows, by folder name. `work` is the page of the demo on the portfolio, empty when it has none.
+ * `licence` is the file in its folder with its own licence, for a demo that is not under the licence of this repo.
+ */
 export function demosOn(frontPage) {
-  return new Map([...frontPage.matchAll(card)].map(([, name, work = name, inside]) => {
+  return new Map([...frontPage.matchAll(card)].map(([, name, work = name, licence, inside]) => {
     const [, title, zh, en] = words.exec(inside) ?? []
     if (!title) throw new Error(`The card of ${name} on the front page has no name or no words`)
-    return [name, { name, work, title, about: `${zh} ${en}` }]
+    return [name, { name, work, licence, title, about: `${zh} ${en}` }]
   }))
 }
 
 const inBoth = (zh, en) => `<span class="t" lang="zh-Hant">${zh}</span><span class="t" lang="en">${en}</span>`
-const links = ({ name, work }, isApp) => [
+const links = ({ name, work, licence }, isApp) => [
   `<a href="${portfolio}">&larr; Ian Ho</a>`,
   `<a href="../">${inBoth('所有試玩', 'All demos')}</a>`,
-  `<a href="${portfolio}work/${work}/">${inBoth('作品介紹', 'About')}</a>`,
+  ...(work ? [`<a href="${portfolio}work/${work}/">${inBoth('作品介紹', 'About')}</a>`] : []),
   ...(isApp ? [] : [`<a href="https://github.com/evilryo0309/${name}">${inBoth('原始碼', 'Source')}</a>`]),
+  ...(licence ? [`<a href="./${licence}">${inBoth('使用授權', 'Licence')}</a>`] : []),
 ]
 
 const quoted = (text) => text.replaceAll('"', '&quot;').replaceAll('>', '&gt;')
@@ -61,7 +65,7 @@ export const isAppPage = (page) => page.includes('<nav class="demo-bar">')
 export function dressed(built, demo, isApp) {
   const page = undressed(built)
   if (!place.test(page)) return undefined
-  const tags = shareTags(demo, /<meta name="description"/.test(page))
+  const tags = shareTags(demo, /<meta\s+name="description"/.test(page))
   if (isApp) {
     // React drops the bar when the page has one new line break, so these go in without any.
     const head = [styles('app.css'), '<script src="../lang.js" data-app></script>', ...tags].join('')
