@@ -13,7 +13,7 @@ const card = (name, title, rest = '') => `<a class="work" href="./${name}/"${res
   <strong>${title}</strong>
   <span class="say"><span class="t" lang="zh-Hant">${title} 的說明，5 > 3。</span><span class="t" lang="en">What "${title}" is &amp; does.</span></span>
 </a>`
-const frontPage = card('sample-game', 'Sample Game') + card('small-game', 'Small Game', ' data-work="first-games"') + card('sample-app', 'Sample App')
+const frontPage = card('sample-game', 'Sample Game') + card('small-game', 'Small Game', ' data-work="first-games"') + card('sample-app', 'Sample App') + card('own-terms', 'Own Terms', ' data-work="" data-licence="LICENSE.txt"')
 
 /** Runs the real command on a sample site, and gives what it left there. */
 function run(files, args) {
@@ -81,6 +81,19 @@ for (const [name, flags, work] of [
   })
 }
 
+test('a work with no page on the portfolio has no link to one, and its bar still leads to the portfolio', () => {
+  const { code, out, page } = add('own-terms', { flags: ['--app'] })
+  assert.equal(code, 0, out)
+  assert.doesNotMatch(page, /\/work\//)
+  assert.match(page, /<nav class="demo-bar"><a href="https:\/\/evilryo0309\.github\.io\/">/)
+})
+
+test('a work under its own licence links to it in both languages, and no other work does', () => {
+  const link = '<a href="./LICENSE.txt"><span class="t" lang="zh-Hant">使用授權</span><span class="t" lang="en">Licence</span></a></nav>'
+  assert.ok(add('own-terms', { flags: ['--app'] }).page.includes(link))
+  assert.doesNotMatch(add('sample-app', { flags: ['--app'] }).page, /LICENSE/)
+})
+
 test('a game page follows the language of the visitor before the game starts', () => {
   const { page } = add('sample-game')
   assert.match(page, /<script src="\.\.\/lang\.js"><\/script>[\s\S]*<\/head>/)
@@ -114,6 +127,12 @@ test('a page that describes itself keeps its own description', () => {
   const own = '<meta name="description" content="Its own words."/>'
   const { page } = add('sample-app', { build: { 'index.html': builtPage.replace('</title>', `</title>${own}`) }, flags: ['--app'] })
   assert.deepEqual(page.match(/<meta name="description"[^>]*>/g), [own])
+})
+
+test('a page that describes itself over several lines gets no second description', () => {
+  const own = '<meta\n      name="description"\n      content="Its own words."\n    />'
+  const { page } = add('sample-app', { build: { 'index.html': builtPage.replace('</title>', `</title>${own}`) }, flags: ['--app'] })
+  assert.equal(page.match(/name="description"/g).length, 1)
 })
 
 test('a game that is not on the front page is refused, and the old game stays', () => {

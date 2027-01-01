@@ -140,6 +140,26 @@ for (const phone of phones) {
   }
 }
 
+const barOf = `({ body }) => ({ bar: body.querySelector('.demo-bar').checkVisibility(), top: body.getBoundingClientRect().top })`
+
+test('a page printed from an app has no bar on the paper', async () => {
+  await send('Emulation.setEmulatedMedia', { media: 'print' })
+  const printed = await seen('inventory/', wide, 'en', `() => (${barOf})(document)`)
+  await send('Emulation.setEmulatedMedia', { media: '' })
+  assert.deepEqual(printed, { bar: false, top: 0 })
+  assert.deepEqual(await seen('inventory/', wide, 'en', `() => (${barOf})(document)`), { bar: true, top: 44 })
+})
+
+test('an app that shows its own page in a frame, such as a preview, has one bar and not two', async () => {
+  const framed = await seen('corporate-site/', wide, 'en', `() => new Promise((resolve) => {
+    const frame = document.createElement('iframe')
+    frame.onload = () => resolve((${barOf})(frame.contentDocument))
+    frame.src = location.href
+    document.body.append(frame)
+  })`)
+  assert.deepEqual(framed, { bar: false, top: 0 })
+})
+
 test('a wide window still shows both pictures of each demo', async () => {
   const counts = await seen(frontPage, wide, 'en', `() => [...document.querySelectorAll('.cover')].map((cover) => [...cover.querySelectorAll('img')].filter((image) => image.checkVisibility()).length)`)
   assert.deepEqual([...new Set(counts)], [2])

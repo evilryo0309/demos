@@ -1,3 +1,18 @@
+Three works with their own licence
+
+Corporate Site, Inventory and Equipment Monitor are not under the MIT licence of
+the other pages here. They are copyright (c) 2026 Ian Ho, and each is under the
+licence in its own folder:
+
+  corporate-site/LICENSE.txt
+  inventory/LICENSE.txt
+  equipment-monitor/LICENSE.txt
+
+You may use and change them for your own business. You may not sell them, give
+them away or publish them as a template, theme, kit or course. The packages and
+fonts in them keep their own licences, which are named below.
+
+
 The course
 
 Some of the games began as exercises in The Complete Unity Developer by
@@ -52,3 +67,9 @@ The apps are built with React, copyright (c) Meta Platforms, Inc. and
 affiliates, and NonnAI also with Next.js, copyright (c) 2025 Vercel, Inc. Both
 are under the MIT License, whose text is above. The fonts in the folders of the
 apps are under the SIL Open Font License 1.1.
+
+Corporate Site, Inventory and Equipment Monitor are built with React too. The
+headings of Corporate Site use Noto Serif TC, copyright (c) 2017-2024 Adobe.
+The figures of Equipment Monitor use Barlow Semi Condensed, copyright 2017 The
+Barlow Project Authors (https://github.com/jpt/barlow). Both fonts are under the
+SIL Open Font License 1.1, whose text is in fonts/OFL.txt.
