@@ -47,7 +47,7 @@ for (const name of games) {
 }
 
 const demos = 'https://evilryo0309.github.io/demos/'
-const tagsOf = (page) => Object.fromEntries([...page.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)"/g)].map(([, name, content]) => [name, content]))
+const tagsOf = (page) => Object.fromEntries([...page.matchAll(/<meta\s+(?:name|property)="([^"]+)"\s+content="([^"]*)"/g)].map(([, name, content]) => [name, content]))
 const hasBoth = (text) => /\p{Script=Han}/u.test(text) && /[a-z]{3} [a-z]{2}/i.test(text)
 
 /** Width and height of a JPEG file, from its frame header. */
@@ -93,6 +93,28 @@ test('a clone on Windows gets every page as it is published, with no line end ch
 // The three first games share one page on the portfolio.
 for (const [name, work] of [['laser-defender', 'laser-defender'], ['number-wizard', 'first-steps-in-unity'], ['number-wizard-ui', 'first-steps-in-unity'], ['text101', 'first-steps-in-unity'], ['ledgerly', 'ledgerly'], ['one-screw', 'one-screw']]) {
   test(`${name} links to /work/${work}/ on the portfolio`, () => assert.ok(read(`${name}/index.html`).includes(`href="https://evilryo0309.github.io/work/${work}/"`)))
+}
+
+const ownLicences = [...demosOn(read('index.html')).values()].filter(({ licence }) => licence)
+
+test('the works that are not under the licence of this repo are these three', () => {
+  assert.deepEqual(ownLicences.map(({ name }) => name), ['corporate-site', 'inventory', 'equipment-monitor'])
+})
+
+for (const { name, licence } of ownLicences) {
+  test(`${name} links to its own licence, which is there, and to no page on the portfolio that is not`, () => {
+    const [bar] = /<nav[\s\S]*?<\/nav>/.exec(read(`${name}/index.html`))
+    assert.ok(bar.includes(`<a href="./${licence}">`))
+    assert.doesNotMatch(bar, /\/work\//)
+    assert.match(read(`${name}/${licence}`), /^使用授權\n\n著作權所有 © 2026 Ian Ho\n/)
+  })
+
+  test(`the README and the credits say that ${name} is not under the MIT licence`, () => {
+    const [, licences] = read('../README.md').split('## Licences')
+    assert.ok(licences.includes(`[\`site/${name}/${licence}\`](site/${name}/${licence})`))
+    assert.ok(read('CREDITS.txt').includes(`${name}/${licence}`))
+    for (const text of [licences, read('CREDITS.txt')]) assert.match(text, /not\s+under\s+the\s+MIT\s+licence/i)
+  })
 }
 
 test('a wrong address shows a page of this site, with a way to the demos and to the portfolio', () => {

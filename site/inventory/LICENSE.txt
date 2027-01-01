@@ -1,0 +1,34 @@
+使用授權
+
+著作權所有 © 2026 Ian Ho
+
+「這份作品」是指這個資料夾裡的程式碼、畫面、文字和圖片。
+
+你可以：
+
+1. 複製和修改這份作品，用在你自己的生意上，包括賺錢的生意，不用付費。
+2. 請別人或 AI 工具幫你修改，成果給你自己的生意使用。
+
+你不可以：
+
+1. 把這份作品當成範本、佈景主題、套件或課程教材賣給別人、送給別人，或公開讓人下載，改過的也一樣。
+2. 說這份作品的原始版本是你做的。
+
+其他：
+
+- 你自己加進去的文字、圖片和資料屬於你。
+- 這份作品用到的套件和字型，依它們各自的授權。
+- 這份作品照現況提供，不保證沒有錯誤，也不保證適合你的用途。使用前請自己檢查。使用後造成的損失，在法律允許的範圍內，作者不負責。
+- 不遵守以上條件，這份授權就停止。
+
+想做這裡沒有允許的事，請先取得作者的書面同意。
+
+---
+
+Summary in English. The Chinese text above is the one that counts.
+
+Copyright (c) 2026 Ian Ho. You may copy and change this work and use it in your
+own business, free of charge, and have others change it for you. You may not
+sell, give away or publish it, changed or not, as a template, theme, kit or
+course. Packages and fonts keep their own licences. The work comes as is,
+without any warranty.
