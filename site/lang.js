@@ -2,6 +2,7 @@
 {
   const root = document.documentElement
   const inApp = 'app' in document.currentScript.dataset
+  if (inApp && globalThis.self !== globalThis.top) root.dataset.framed = ''
   const titles = { zh: document.title, en: root.dataset.titleEn ?? document.title }
   const known = (tag) => /^(?:zh|en)\b/i.exec(tag)?.[0].toLowerCase()
   const named = (address) => known(new URL(address).searchParams.get('lang'))

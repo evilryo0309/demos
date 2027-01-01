@@ -8,5 +8,12 @@
 html[data-lang='zh'] .demo-bar .t[lang='en'], html[data-lang='en'] .demo-bar .t[lang='zh-Hant'] { display: none; }
 .demo-bar a:hover { color: #e9a546; }
 .demo-bar a:focus-visible { outline: 3px solid #f7f3eb; outline-offset: -3px; }
+/* Paper needs no links, and neither does a page inside another page, such as the preview in Corporate Site. */
+html[data-framed] { --demo-bar: 0px; }
+html[data-framed] .demo-bar { display: none; }
+@media print {
+  :root { --demo-bar: 0px; }
+  .demo-bar { display: none; }
+}
 /* A page that fills the screen with frames gets what the bar leaves. */
 body:has(iframe) { height: calc(100dvh - var(--demo-bar)); }
